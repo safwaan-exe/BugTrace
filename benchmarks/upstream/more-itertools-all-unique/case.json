@@ -1,0 +1,10 @@
+{
+  "id": "more-itertools-all-unique",
+  "url": "https://github.com/more-itertools/more-itertools",
+  "buggy_commit": "0fcdde9cce8bfdc3ba5e84711a990a32b74564a4",
+  "fixed_commit": "c0ede7fcd50340170bc7f428b7b658f6e767a34c",
+  "provenance": "https://github.com/more-itertools/more-itertools/pull/1311",
+  "issue": "all_unique ignores a callable key when the callable evaluates to False. A case-folding callable with __bool__ returning False must still normalize each element. all_unique(['A', 'B', 'C', 'b'], key=normalizer) should return False because B and b normalize to the same value. Preserve behavior with key=None and ordinary callable keys.",
+  "test_command": "python -m pytest tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured",
+  "regression_command": "python -m pytest tests/test_more.py::AllUniqueTests"
+}

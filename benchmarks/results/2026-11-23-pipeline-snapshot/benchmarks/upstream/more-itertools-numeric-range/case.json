@@ -1,0 +1,11 @@
+{
+  "id": "more-itertools-numeric-range",
+  "role": "held-out from model-feedback tuning",
+  "url": "https://github.com/more-itertools/more-itertools",
+  "buggy_commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+  "fixed_commit": "c629214760c78c0a2235e896d335cccfb3a64466",
+  "provenance": "https://github.com/more-itertools/more-itertools/pull/1345",
+  "issue": "numeric_range.__eq__ and numeric_range.__hash__ raise OverflowError for ranges whose element count exceeds sys.maxsize. Equality between distinct equivalent huge ranges should succeed and hashing should agree with the equivalent builtin range. Keep len() raising OverflowError for huge ranges and preserve ordinary and empty range semantics. Do not materialize the range.",
+  "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+  "regression_command": "python -m pytest tests/test_more.py::NumericRangeTests"
+}

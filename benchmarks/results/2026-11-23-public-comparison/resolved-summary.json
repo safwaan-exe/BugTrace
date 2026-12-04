@@ -1,0 +1,135 @@
+{
+  "configured_limits": {
+    "context": 6144,
+    "max_tokens": 2048,
+    "timeout": 300,
+    "attempts": 2,
+    "strategy": "full"
+  },
+  "results": [
+    {
+      "model": "qwen2.5-coder:3b",
+      "case": "more-itertools-all-unique",
+      "category": "RETRY_BUDGET_EXHAUSTED",
+      "status": "failed",
+      "duration": 320.3119999999981,
+      "artifact": "model-1/more-itertools-all-unique/result.json",
+      "source_mode": "online pinned checkout",
+      "upstream_commit": "0fcdde9cce8bfdc3ba5e84711a990a32b74564a4",
+      "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+    },
+    {
+      "model": "qwen2.5-coder:3b",
+      "case": "more-itertools-chunked-even",
+      "category": "RETRY_BUDGET_EXHAUSTED",
+      "status": "failed",
+      "duration": 213.46900000000096,
+      "artifact": "model-1/more-itertools-chunked-even/result.json",
+      "source_mode": "online pinned checkout",
+      "upstream_commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+      "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+    },
+    {
+      "model": "qwen2.5-coder:3b",
+      "case": "more-itertools-ichunked",
+      "category": "RETRY_BUDGET_EXHAUSTED",
+      "status": "failed",
+      "duration": 255.875,
+      "artifact": "model-1/more-itertools-ichunked/result.json",
+      "source_mode": "online pinned checkout",
+      "upstream_commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+      "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+    },
+    {
+      "model": "qwen2.5-coder:3b",
+      "case": "more-itertools-numeric-range",
+      "category": "MODEL_OUTPUT_INVALID",
+      "status": "failed",
+      "duration": 107.48500000000058,
+      "artifact": "model-1/more-itertools-numeric-range/result.json",
+      "source_mode": "online pinned checkout",
+      "upstream_commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+      "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+    },
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-all-unique",
+      "category": "MODEL_TIMEOUT",
+      "status": "inconclusive",
+      "duration": 305.54599999999846,
+      "artifact": "model-2/more-itertools-all-unique/result.json",
+      "source_mode": "online pinned checkout",
+      "upstream_commit": "0fcdde9cce8bfdc3ba5e84711a990a32b74564a4",
+      "model_digest": "4f222292793889a9a40a020799cfd28d53f3e01af25d48e06c5e708610fc47e9"
+    },
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-chunked-even",
+      "category": "MODEL_TIMEOUT",
+      "status": "inconclusive",
+      "duration": 304.7340000000004,
+      "artifact": "model-2/more-itertools-chunked-even/result.json",
+      "source_mode": "online pinned checkout",
+      "upstream_commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+      "model_digest": "4f222292793889a9a40a020799cfd28d53f3e01af25d48e06c5e708610fc47e9"
+    },
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-ichunked",
+      "category": "MODEL_TIMEOUT",
+      "status": "inconclusive",
+      "duration": 27257.907000000003,
+      "artifact": "replays/phi3-ichunked/result.json",
+      "source_mode": "verified cached snapshot replay; no GitHub requests",
+      "upstream_commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+      "model_digest": "4f222292793889a9a40a020799cfd28d53f3e01af25d48e06c5e708610fc47e9"
+    },
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-numeric-range",
+      "category": "MODEL_TIMEOUT",
+      "status": "inconclusive",
+      "duration": 548.2969999999987,
+      "artifact": "replays/phi3-numeric-range/result.json",
+      "source_mode": "verified cached snapshot replay; no GitHub requests",
+      "upstream_commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+      "model_digest": "4f222292793889a9a40a020799cfd28d53f3e01af25d48e06c5e708610fc47e9"
+    }
+  ],
+  "infrastructure_interruptions": [
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-ichunked",
+      "exit_code": 1,
+      "category": "REPOSITORY_ACCESS_FAILURE",
+      "duration": 0.18699999999807915,
+      "artifact": "model-2/more-itertools-ichunked/result.json"
+    },
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-numeric-range",
+      "exit_code": 1,
+      "category": "CONTROL_OR_SETUP_FAILURE",
+      "duration": null,
+      "artifact": "model-2/more-itertools-numeric-range/result.json"
+    }
+  ],
+  "timing_note": "A host clock discontinuity occurred during the cached Phi-3 ichunked replay. Its recorded runtime includes the interruption and is unsuitable for model speed comparison.",
+  "by_model": {
+    "qwen2.5-coder:3b": {
+      "verified": 0,
+      "cases": 4,
+      "outcomes": {
+        "RETRY_BUDGET_EXHAUSTED": 3,
+        "MODEL_OUTPUT_INVALID": 1
+      }
+    },
+    "phi3:mini": {
+      "verified": 0,
+      "cases": 4,
+      "outcomes": {
+        "MODEL_TIMEOUT": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "more-itertools-chunked-even",
+  "role": "held-out from model-feedback tuning",
+  "url": "https://github.com/more-itertools/more-itertools",
+  "buggy_commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+  "fixed_commit": "fbd55137fe47b44f55190c3714c75f1b21bf834d",
+  "provenance": "https://github.com/more-itertools/more-itertools/pull/1342",
+  "issue": "chunked_even must validate its chunk size. With n=0 it should yield no chunks without consuming the source iterator, including nonempty input. With n<0 it must raise ValueError with message 'n must be at least 0' before consuming input. Positive sizes should retain the existing balancing behavior.",
+  "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+  "regression_command": "python -m pytest tests/test_more.py::ChunkedEvenTests"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "more-itertools-ichunked",
+  "role": "held-out from model-feedback tuning",
+  "url": "https://github.com/more-itertools/more-itertools",
+  "buggy_commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+  "fixed_commit": "f89d7a3331ba6b5421273e556c0a738e3dd1dd35",
+  "provenance": "https://github.com/more-itertools/more-itertools/pull/1305",
+  "issue": "ichunked should agree with chunked for zero and negative chunk sizes. For a nonempty iterator and n=0, it must yield nothing and leave the iterator unconsumed. A negative n must raise ValueError with message 'n must be at least 0' before reading input. Preserve normal positive-size and n=None behavior.",
+  "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+  "regression_command": "python -m pytest tests/test_more.py::IchunkedTests"
+}

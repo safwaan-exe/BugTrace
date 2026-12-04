@@ -1,0 +1,750 @@
+{
+  "case": {
+    "id": "more-itertools-all-unique",
+    "url": "https://github.com/more-itertools/more-itertools",
+    "buggy_commit": "0fcdde9cce8bfdc3ba5e84711a990a32b74564a4",
+    "fixed_commit": "c0ede7fcd50340170bc7f428b7b658f6e767a34c",
+    "provenance": "https://github.com/more-itertools/more-itertools/pull/1311",
+    "issue": "all_unique ignores a callable key when the callable evaluates to False. A case-folding callable with __bool__ returning False must still normalize each element. all_unique(['A', 'B', 'C', 'b'], key=normalizer) should return False because B and b normalize to the same value. Preserve behavior with key=None and ordinary callable keys.",
+    "test_command": "python -m pytest tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured",
+    "regression_command": "python -m pytest tests/test_more.py::AllUniqueTests"
+  },
+  "created_at": "2026-11-23T00:55:01.850208+00:00",
+  "model": "qwen2.5-coder:3b",
+  "context": 6144,
+  "max_tokens": 2048,
+  "timeout": 300,
+  "reproducer_sha256": "aa7a65cc1f94c858684de0d24b781d084cede1f29723dec3b84a31a4cc8e1129",
+  "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+  "controls": {
+    "buggy": {
+      "commit": "0fcdde9cce8bfdc3ba5e84711a990a32b74564a4",
+      "reproduction": {
+        "exit_code": 1,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-i7ns75ac\nconfigfile: pyproject.toml\ncollected 1 item\n\ntests/test_bugtrace_reproduction.py F                                    [100%]\n\n=================================== FAILURES ===================================\n_________________________ test_falsey_key_is_honoured __________________________\n\n    def test_falsey_key_is_honoured():\n        normalizer = FalseyNormalizer()\n        assert not normalizer\n>       assert all_unique([\"A\", \"B\", \"C\", \"b\"], key=normalizer) is False\nE       AssertionError: assert True is False\nE        +  where True = all_unique(['A', 'B', 'C', 'b'], key=<tests.test_bugtrace_reproduction.FalseyNormalizer object at 0x742676c749d0>)\n\ntests/test_bugtrace_reproduction.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured - Ass...\n============================== 1 failed in 0.05s ===============================\nBUGTRACE_REPORT={\"collected\": 1, \"passed\": 0, \"failed\": 1, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured\"]}\n",
+        "duration": 1.0,
+        "valid": true,
+        "report": {
+          "collected": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured"
+          ]
+        },
+        "command": "python -m pytest tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      },
+      "regression": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-ha9m13cd\nconfigfile: pyproject.toml\ncollected 5 items\n\ntests/test_more.py .....                                                 [100%]\n\n============================== 5 passed in 0.24s ===============================\nBUGTRACE_REPORT={\"collected\": 5, \"passed\": 5, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::AllUniqueTests::test_basic\", \"tests/test_more.py::AllUniqueTests::test_infinite\", \"tests/test_more.py::AllUniqueTests::test_key\", \"tests/test_more.py::AllUniqueTests::test_non_hashable\", \"tests/test_more.py::AllUniqueTests::test_partially_hashable\"]}\n",
+        "duration": 0.9839999999967404,
+        "valid": true,
+        "report": {
+          "collected": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_more.py::AllUniqueTests::test_basic",
+            "tests/test_more.py::AllUniqueTests::test_infinite",
+            "tests/test_more.py::AllUniqueTests::test_key",
+            "tests/test_more.py::AllUniqueTests::test_non_hashable",
+            "tests/test_more.py::AllUniqueTests::test_partially_hashable"
+          ]
+        },
+        "command": "python -m pytest tests/test_more.py::AllUniqueTests",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      }
+    },
+    "upstream_fixed": {
+      "commit": "c0ede7fcd50340170bc7f428b7b658f6e767a34c",
+      "reproduction": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-k_axcjj4\nconfigfile: pyproject.toml\ncollected 1 item\n\ntests/test_bugtrace_reproduction.py .                                    [100%]\n\n============================== 1 passed in 0.03s ===============================\nBUGTRACE_REPORT={\"collected\": 1, \"passed\": 1, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured\"]}\n",
+        "duration": 1.2190000000009604,
+        "valid": true,
+        "report": {
+          "collected": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured"
+          ]
+        },
+        "command": "python -m pytest tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      },
+      "regression": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-wp1xtyeu\nconfigfile: pyproject.toml\ncollected 6 items\n\ntests/test_more.py ......                                                [100%]\n\n============================== 6 passed in 0.23s ===============================\nBUGTRACE_REPORT={\"collected\": 6, \"passed\": 6, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::AllUniqueTests::test_basic\", \"tests/test_more.py::AllUniqueTests::test_falsey_key_is_honoured\", \"tests/test_more.py::AllUniqueTests::test_infinite\", \"tests/test_more.py::AllUniqueTests::test_key\", \"tests/test_more.py::AllUniqueTests::test_non_hashable\", \"tests/test_more.py::AllUniqueTests::test_partially_hashable\"]}\n",
+        "duration": 0.9840000000003783,
+        "valid": true,
+        "report": {
+          "collected": 6,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_more.py::AllUniqueTests::test_basic",
+            "tests/test_more.py::AllUniqueTests::test_falsey_key_is_honoured",
+            "tests/test_more.py::AllUniqueTests::test_infinite",
+            "tests/test_more.py::AllUniqueTests::test_key",
+            "tests/test_more.py::AllUniqueTests::test_non_hashable",
+            "tests/test_more.py::AllUniqueTests::test_partially_hashable"
+          ]
+        },
+        "command": "python -m pytest tests/test_more.py::AllUniqueTests",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      }
+    }
+  },
+  "runtime": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "engine_sha256": {
+    "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+    "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+    "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+    "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+    "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+    "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+    "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+    "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+    "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+    "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+    "workflow.py": "5b2b78a4bf02053421f377232e728b85aedbcdd26d88cace77393ae1f7428304",
+    "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+  },
+  "ollama_version": "0.33.3",
+  "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+  "model_run": {
+    "id": "d8563b3a98f143819fba5fce12114e1e",
+    "status": "failed",
+    "created_at": "2026-11-23T00:55:14.259128+00:00",
+    "config": {
+      "url": "https://github.com/more-itertools/more-itertools",
+      "ref": "0fcdde9cce8bfdc3ba5e84711a990a32b74564a4",
+      "issue": "all_unique ignores a callable key when the callable evaluates to False. A case-folding callable with __bool__ returning False must still normalize each element. all_unique(['A', 'B', 'C', 'b'], key=normalizer) should return False because B and b normalize to the same value. Preserve behavior with key=None and ordinary callable keys.",
+      "stack_trace": "",
+      "test_command": "python -m pytest tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured",
+      "regression_command": "python -m pytest tests/test_more.py::AllUniqueTests",
+      "model": "qwen2.5-coder:3b",
+      "strategy": "full",
+      "attempts": 2,
+      "context": 6144,
+      "max_tokens": 2048,
+      "timeout": 300
+    },
+    "approved": false,
+    "retrieval": [
+      {
+        "path": "more_itertools/more.py",
+        "start": 4274,
+        "end": 4306,
+        "symbol": "all_unique",
+        "source": "def all_unique(iterable, key=None):\n    \"\"\"\n    Returns ``True`` if all the elements of *iterable* are unique (no two\n    elements are equal).\n\n        >>> all_unique('ABCB')\n        False\n\n    If a *key* function is specified, it will be used to make comparisons.\n\n        >>> all_unique('ABCb')\n        True\n        >>> all_unique('ABCb', str.lower)\n        False\n\n    The function returns as soon as the first non-unique element is\n    encountered. Iterables with a mix of hashable and unhashable items can\n    be used, but the function will be slower for unhashable items.\n    \"\"\"\n    seenset = set()\n    seenset_add = seenset.add\n    seenlist = []\n    seenlist_add = seenlist.append\n    for element in map(key, iterable) if key else iterable:\n        try:\n            if element in seenset:\n                return False\n            seenset_add(element)\n        except TypeError:\n            if element in seenlist:\n                return False\n            seenlist_add(element)\n    return True",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 74.6894,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "tests/test_bugtrace_reproduction.py",
+        "start": 6,
+        "end": 7,
+        "symbol": "__bool__",
+        "source": "    def __bool__(self):\n        return False",
+        "imports": [
+          "from more_itertools import all_unique"
+        ],
+        "is_test": true,
+        "score": 31.5427,
+        "method": "BM25, exact symbol, related test",
+        "reason": "Matched issue tokens and BM25, exact symbol, related test",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 388,
+        "end": 393,
+        "symbol": "__bool__",
+        "source": "    def __bool__(self):\n        try:\n            self.peek()\n        except StopIteration:\n            return False\n        return True",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 29.015,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 3137,
+        "end": 3142,
+        "symbol": "__bool__",
+        "source": "    def __bool__(self):\n        try:\n            self.peek()\n        except StopIteration:\n            return False\n        return True",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 29.015,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 2356,
+        "end": 2360,
+        "symbol": "__bool__",
+        "source": "    def __bool__(self):\n        if self._growing:\n            return self._start < self._stop\n        else:\n            return self._start > self._stop",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 19.1916,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "tests/test_bugtrace_reproduction.py",
+        "start": 13,
+        "end": 16,
+        "symbol": "test_falsey_key_is_honoured",
+        "source": "def test_falsey_key_is_honoured():\n    normalizer = FalseyNormalizer()\n    assert not normalizer\n    assert all_unique([\"A\", \"B\", \"C\", \"b\"], key=normalizer) is False",
+        "imports": [
+          "from more_itertools import all_unique"
+        ],
+        "is_test": true,
+        "score": 71.1964,
+        "method": "BM25, related test",
+        "reason": "Matched issue tokens and BM25, related test",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/recipes.py",
+        "start": 523,
+        "end": 540,
+        "symbol": "unique",
+        "source": "def unique(iterable, key=None, reverse=False):\n    \"\"\"Yields unique elements in sorted order.\n\n    >>> list(unique([[1, 2], [3, 4], [1, 2]]))\n    [[1, 2], [3, 4]]\n\n    *key* and *reverse* are passed to :func:`sorted`.\n\n    >>> list(unique('ABBcCAD', str.casefold))\n    ['A', 'B', 'c', 'D']\n    >>> list(unique('ABBcCAD', str.casefold, reverse=True))\n    ['D', 'c', 'B', 'A']\n\n    The elements in *iterable* need not be hashable, but they must be\n    comparable for sorting to work.\n    \"\"\"\n    sequenced = sorted(iterable, key=key, reverse=reverse)\n    return unique_justseen(sequenced, key=key)",
+        "imports": [
+          "import random",
+          "from bisect import bisect_left, insort",
+          "from collections import deque",
+          "from contextlib import suppress",
+          "from dataclasses import dataclass",
+          "from functools import lru_cache, reduce",
+          "from heapq import heappush, heappushpop",
+          "from itertools import accumulate, chain, combinations, compress, count, cycle, filterfalse, groupby, islice, pairwise as itertools_pairwise, product, repeat, starmap, takewhile, tee, zip_longest",
+          "from math import prod, comb, isqrt, gcd",
+          "from operator import mul, getitem, index as _index, is_, itemgetter, truediv",
+          "from random import randrange, sample, choice, shuffle",
+          "from sys import hexversion",
+          "from heapq import heappush_max, heappushpop_max",
+          "from math import sumprod as _sumprod",
+          "from itertools import batched as itertools_batched"
+        ],
+        "is_test": false,
+        "score": 64.3568,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 4837,
+        "end": 4876,
+        "symbol": "classify_unique",
+        "source": "def classify_unique(iterable, key=None):\n    \"\"\"Classify each element in terms of its uniqueness.\n\n    For each element in the input iterable, return a 3-tuple consisting of:\n\n    1. The element itself\n    2. ``False`` if the element is equal to the one preceding it in the input,\n       ``True`` otherwise (i.e. the equivalent of :func:`unique_justseen`)\n    3. ``False`` if this element has been seen anywhere in the input before,\n       ``True`` otherwise (i.e. the equivalent of :func:`unique_everseen`)\n\n    >>> list(classify_unique('otto'))    # doctest: +NORMALIZE_WHITESPACE\n    [('o', True,  True),\n     ('t', True,  True),\n     ('t', False, False),\n     ('o', True,  False)]\n\n    This function is analogous to :func:`unique_everseen` and is subject to\n    the same performance considerations.\n\n    \"\"\"\n    seen_set = set()\n    seen_list = []\n    use_key = key is not None\n    previous = None\n\n    for i, element in enumerate(iterable):\n        k = key(element) if use_key else element\n        is_unique_justseen = not i or previous != k\n        previous = k\n        is_unique_everseen = False\n        try:\n            if k not in seen_set:\n                seen_set.add(k)\n                is_unique_everseen = True\n        except TypeError:\n            if k not in seen_list:\n                seen_list.append(k)\n                is_unique_everseen = True\n        yield element, is_unique_justseen, is_unique_everseen",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 64.0829,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 4788,
+        "end": 4820,
+        "symbol": "duplicates_everseen",
+        "source": "def duplicates_everseen(iterable, key=None):\n    \"\"\"Yield duplicate elements after their first appearance.\n\n    >>> list(duplicates_everseen('mississippi'))\n    ['s', 'i', 's', 's', 'i', 'p', 'i']\n    >>> list(duplicates_everseen('AaaBbbCccAaa', str.lower))\n    ['a', 'a', 'b', 'b', 'c', 'c', 'A', 'a', 'a']\n\n    This function is analogous to :func:`unique_everseen` and is subject to\n    the same performance considerations.\n\n    If you would like each duplicate to only appear once, much like ``uniq -d``\n    in the Unix shell or ``Itertools::duplicates`` from the Rust ``itertools``\n    crate, pass the return value of this function into :func:`unique_everseen`\n    with the same ``key``.\n\n    \"\"\"\n    seen_set = set()\n    seen_list = []\n    use_key = key is not None\n\n    for element in iterable:\n        k = key(element) if use_key else element\n        try:\n            if k not in seen_set:\n                seen_set.add(k)\n            else:\n                yield element\n        except TypeError:\n            if k not in seen_list:\n                seen_list.append(k)\n            else:\n                yield element",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 60.5539,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/recipes.py",
+        "start": 472,
+        "end": 505,
+        "symbol": "unique_everseen",
+        "source": "def unique_everseen(iterable, key=None):\n    \"\"\"Yield unique elements, preserving order. Remember all elements ever seen.\n\n        >>> list(unique_everseen('AAAABBBCCDAABBB'))\n        ['A', 'B', 'C', 'D']\n        >>> list(unique_everseen('ABBCcAD', str.casefold))\n        ['A', 'B', 'C', 'D']\n\n    Raises ``TypeError`` for unhashable items.\n\n    Some unhashable objects can be converted to hashable objects\n    using the *key* parameter:\n\n    * For ``list`` objects, try ``key=tuple``.\n    * For ``set`` objects, try ``key=frozenset``.\n    * For ``dict`` objects, try ``key=lambda x: frozenset(x.items())``\n      or in Python 3.15 and later, set ``key=frozendict``.\n\n    Alternatively, consider the ``unique()`` itertool recipe.  It sorts\n    the data and then uses equality to eliminate duplicates.  Hashability\n    is not required.\n\n    \"\"\"\n    seen = set()\n    if key is None:\n        for element in filterfalse(seen.__contains__, iterable):\n            seen.add(element)\n            yield element\n    else:\n        for element in iterable:\n            k = key(element)\n            if k not in seen:\n                seen.add(k)\n                yield element",
+        "imports": [
+          "import random",
+          "from bisect import bisect_left, insort",
+          "from collections import deque",
+          "from contextlib import suppress",
+          "from dataclasses import dataclass",
+          "from functools import lru_cache, reduce",
+          "from heapq import heappush, heappushpop",
+          "from itertools import accumulate, chain, combinations, compress, count, cycle, filterfalse, groupby, islice, pairwise as itertools_pairwise, product, repeat, starmap, takewhile, tee, zip_longest",
+          "from math import prod, comb, isqrt, gcd",
+          "from operator import mul, getitem, index as _index, is_, itemgetter, truediv",
+          "from random import randrange, sample, choice, shuffle",
+          "from sys import hexversion",
+          "from heapq import heappush_max, heappushpop_max",
+          "from math import sumprod as _sumprod",
+          "from itertools import batched as itertools_batched"
+        ],
+        "is_test": false,
+        "score": 59.6423,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "title": "Fix all_unique to handle callable keys with __bool__ returning False",
+        "explanation": "The `all_unique` function should check if the key is callable and if it returns `False` before adding elements to the `seenset` or `seenlist`. This ensures that elements that are considered equal by the key function are not treated as unique.",
+        "evidence": [
+          {
+            "path": "more_itertools/more.py",
+            "start": 4274,
+            "end": 4306
+          }
+        ],
+        "missing_evidence": "The `all_unique` function does not check if the key is callable and if it returns `False` before adding elements to the `seenset` or `seenlist`.",
+        "alternatives": [
+          "Modify the `all_unique` function to check if the key is callable and if it returns `False` before adding elements to the `seenset` or `seenlist`.",
+          "Add a new parameter to the `all_unique` function to specify whether to ignore callable keys with `__bool__` returning `False`."
+        ],
+        "verification_test": "Add a new test case to the `tests/test_bugtrace_reproduction.py` file to verify that the `all_unique` function correctly handles callable keys with `__bool__` returning `False`."
+      }
+    ],
+    "model_calls": [
+      {
+        "stage": "Diagnosis",
+        "status": "responded",
+        "input_tokens": 3322,
+        "output_tokens": 552,
+        "context": 6144,
+        "max_tokens": 2048,
+        "done_reason": "stop",
+        "duration": 134.78099999999904
+      },
+      {
+        "stage": "Proposal",
+        "status": "responded",
+        "input_tokens": 3753,
+        "output_tokens": 637,
+        "context": 6144,
+        "max_tokens": 2048,
+        "done_reason": "stop",
+        "duration": 85.43700000000172
+      },
+      {
+        "stage": "Diagnosis",
+        "status": "responded",
+        "input_tokens": 2944,
+        "output_tokens": 309,
+        "context": 6144,
+        "max_tokens": 2048,
+        "done_reason": "stop",
+        "duration": 47.0779999999977
+      },
+      {
+        "stage": "Proposal",
+        "status": "responded",
+        "input_tokens": 3208,
+        "output_tokens": 393,
+        "context": 6144,
+        "max_tokens": 2048,
+        "done_reason": "stop",
+        "duration": 44.40599999999904
+      }
+    ],
+    "commit": "0fcdde9cce8bfdc3ba5e84711a990a32b74564a4",
+    "reproduction": {
+      "path": "tests/test_bugtrace_reproduction.py",
+      "sha256": "aa7a65cc1f94c858684de0d24b781d084cede1f29723dec3b84a31a4cc8e1129",
+      "origin": "BugTrace supplied reproducer; not part of upstream commit"
+    },
+    "baseline": {
+      "exit_code": 1,
+      "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-40nzb09m\nconfigfile: pyproject.toml\ncollected 1 item\n\ntests/test_bugtrace_reproduction.py F                                    [100%]\n\n=================================== FAILURES ===================================\n_________________________ test_falsey_key_is_honoured __________________________\n\n    def test_falsey_key_is_honoured():\n        normalizer = FalseyNormalizer()\n        assert not normalizer\n>       assert all_unique([\"A\", \"B\", \"C\", \"b\"], key=normalizer) is False\nE       AssertionError: assert True is False\nE        +  where True = all_unique(['A', 'B', 'C', 'b'], key=<tests.test_bugtrace_reproduction.FalseyNormalizer object at 0x7e1569732a70>)\n\ntests/test_bugtrace_reproduction.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured - Ass...\n============================== 1 failed in 0.04s ===============================\nBUGTRACE_REPORT={\"collected\": 1, \"passed\": 0, \"failed\": 1, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured\"]}\n",
+      "duration": 0.9839999999967404,
+      "valid": true,
+      "report": {
+        "collected": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "errors": 0,
+        "nodeids": [
+          "tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured"
+        ]
+      },
+      "command": "python -m pytest tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured",
+      "image": "bugtrace-runner:local",
+      "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+    },
+    "model_failure_context": {
+      "command": "python -m pytest tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured",
+      "nodeids": [
+        "tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured"
+      ],
+      "log": "= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-40nzb09m\nconfigfile: pyproject.toml\ncollected 1 item\n\ntests/test_bugtrace_reproduction.py F                                    [100%]\n\n=================================== FAILURES ===================================\n_________________________ test_falsey_key_is_honoured __________________________\n\n    def test_falsey_key_is_honoured():\n        normalizer = FalseyNormalizer()\n        assert not normalizer\n>       assert all_unique([\"A\", \"B\", \"C\", \"b\"], key=normalizer) is False\nE       AssertionError: assert True is False\nE        +  where True = all_unique(['A', 'B', 'C', 'b'], key=<tests.test_bugtrace_reproduction.FalseyNormalizer object at 0x7e1569732a70>)\n\ntests/test_bugtrace_reproduction.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured - Ass...\n============================== 1 failed in 0.04s ==============================="
+    },
+    "index_warnings": [],
+    "tree": [
+      "docs/conf.py",
+      "more_itertools/__init__.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "tests/test_bugtrace_reproduction.py",
+      "tests/test_recipes.py"
+    ],
+    "minimal_context": [
+      {
+        "path": "docs/conf.py",
+        "start": 1,
+        "end": 286,
+        "symbol": "<module>",
+        "source": "#\n# more-itertools documentation build configuration file, created by\n# sphinx-quickstart on Mon Jun 25 20:42:39 2012.\n#\n# This file is execfile()d with the current directory set to its containing dir.\n#\n# Note that not all possible configuration values are present in this\n# autogenerated file.\n#\n# All configuration values have a default; values that are commented out\n# serve to show the default.\n\nimport sys\nimport os\n\n\n# If extensions (or modules to document with autodoc) are in another directory,\n# add these directories to sys.path here. If the directory is relative to the\n# documentation root, use os.path.abspath to make it absolute, like shown here.\nsys.path.insert(0, os.path.abspath('..'))\n\nimport more_itertools\n\n# -- Preprocess README.rst -----------------------------------------------------\n# We include README.rst from the root directory. It has absolute links\n# to readthedocs.io for display on github.com, but those links can be\n# relative when being built for Sphinx.\n\nwith open('../README.rst') as source:\n    readme_file = source.readlines()\n\nbuild_dir = '_build'\nos.makedirs(build_dir, exist_ok=True)\n\nrtd_path = 'https://more-itertools.readthedocs.io/en/stable/'\ntable_width = 200\nin_table = False\nwith open(os.path.join('.', build_dir, 'README.pprst'), 'w') as target:\n    for line in readme_file:\n        old_len = len(line)\n        if line.startswith('|') and line.endswith('|\\n'):  # Inside table\n            line = line.replace(rtd_path, '').rstrip(' |\\n')\n            spaces = ' ' * (table_width - len(line) - 1)\n            line = f'{line}{spaces}|\\n'\n\n        target.write(line)\n\n# -- General configuration -----------------------------------------------------\n\n# If your documentation needs a minimal Sphinx version, state it here.\n# needs_sphinx = '1.0'\n\n# Add any Sphinx extension module names here, as strings. They can be extensions\n# coming with Sphinx (named 'sphinx.ext.*') or your custom ones.\nextensions = ['sphinx.ext.autodoc', 'sphinx.ext.viewcode']\n\n# Add any paths that contain templates here, relative to this directory.\ntemplates_path = ['_templates']\n\n# The suffix of source filenames.\nsource_suffix = '.rst'\n\n# The encoding of source files.\n# source_encoding = 'utf-8-sig'\n\n# The master toctree document.\nmaster_doc = 'toctree'\n\n# General information about the project.\nproject = 'more-itertools'\ncopyright = '2012, Erik Rose'\n\n# The version info for the project you're documenting, acts as replacement for\n# |version| and |release|, also used in various other places throughout the\n# built documents.\n#\n# The short X.Y version.\nversion = more_itertools.__version__\n# The full version, including alpha/beta/rc tags.\nrelease = version\n\n# The language for content autogenerated by Sphinx. Refer to documentation\n# for a list of supported languages.\n# language = None\n\n# There are two options for replacing |today|: either, you set today to some\n# non-false value, then it is used:\n# today = ''\n# Else, today_fmt is used as the format for a strftime call.\n# today_fmt = '%B %d, %Y'\n\n# List of patterns, relative to source directory, that match files and\n# directories to ignore when looking for source files.\nexclude_patterns = [build_dir]\n\n# The reST default role (used for this markup: `text`) to use for all documents.\n# default_role = None\n\n# If true, '()' will be appended to :func: etc. cross-reference text.\n# add_function_parentheses = True\n\n# If true, the current module name will be prepended to all description\n# unit titles (such as .. function::).\n# add_module_names = True\n\n# If true, sectionauthor and moduleauthor directives will be shown in the\n# output. They are ignored by default.\n# show_authors = False\n\n# The name of the Pygments (syntax highlighting) style to use.\npygments_style = 'sphinx'\n\n# Pygments syntax highlighting theme when browser or user has chosen dark mode.\n# Setting is specific to furo HTML theme.\npygments_dark_style = \"monokai\"\n\n# A list of ignored prefixes for module index sorting.\n# modindex_common_prefix = []\n\n\n# -- Options for HTML output ---------------------------------------------------\n\n# The theme to use for HTML and HTML Help pages.  See the documentation for\n# a list of builtin themes.\nhtml_theme = 'furo'\n\n# Theme options are theme-specific and customize the look and feel of a theme\n# further.  For a list of options available for each theme, see the\n# documentation.\n# html_theme_options = {}\n\n# The name for this set of Sphinx documents.  If None, it defaults to\n# \"<project> v<release> documentation\".\n# html_title = None\n\n# A shorter title for the navigation bar.  Default is the same as html_title.\n# html_short_title = None\n\n# The name of an image file (relative to this directory) to place at the top\n# of the sidebar.\n# html_logo = None\n\n# The name of an image file (within the static path) to use as favicon of the\n# docs.  This file should be a Windows icon file (.ico) being 16x16 or 32x32\n# pixels large.\n# html_favicon = None\n\n# Add any paths that contain custom static files (such as style sheets) here,\n# relative to this directory. They are copied after the builtin static files,\n# so a file named \"default.css\" will overwrite the builtin \"default.css\".\nhtml_static_path = ['_static']\n\nhtml_css_files = [\"_static/theme_overrides.css\"]\n\n# If not '', a 'Last updated on:' timestamp is inserted at every page bottom,\n# using the given strftime format.\n# html_last_updated_fmt = '%b %d, %Y'\n\n# If true, SmartyPants will be used to convert quotes and dashes to\n# typographically correct entities.\n# html_use_smartypants = True\n\n# Custom sidebar templates, maps document names to template names.\n# html_sidebars = {}\n\n# Additional templates that should be rendered to pages, maps page names to\n# template names.\n# html_additional_pages = {}\n\n# If false, no module index is generated.\n# html_domain_indices = True\n\n# If false, no index is generated.\n# html_use_index = True\n\n# If true, the index is split into individual pages for each letter.\n# html_split_index = False\n\n# If true, links to the reST sources are added to the pages.\n# html_show_sourcelink = True\n\n# If true, \"Created using Sphinx\" is shown in the HTML footer. Default is True.\n# html_show_sphinx = True\n\n# If true, \"(C) Copyright ...\" is shown in the HTML footer. Default is True.\n# html_show_copyright = True\n\n# If true, an OpenSearch description file will be output, and all pages will\n# contain a <link> tag referring to it.  The value of this option must be the\n# base URL from which the finished HTML is served.\n# html_use_opensearch = ''\n\n# This is the file name suffix for HTML files (e.g. \".xhtml\").\n# html_file_suffix = None\n\n# Output file base name for HTML help builder.\nhtmlhelp_basename = 'more-itertoolsdoc'\n\n\n# -- Options for LaTeX output --------------------------------------------------\n\nlatex_elements = {\n    # The paper size ('letterpaper' or 'a4paper').\n    #'papersize': 'letterpaper',\n    # The font size ('10pt', '11pt' or '12pt').\n    #'pointsize': '10pt',\n    # Additional stuff for the LaTeX preamble.\n    #'preamble': '',\n}\n\n# Grouping the document tree into LaTeX files. List of tuples\n# (source start file, target name, title, author, documentclass [howto/manual]).\nlatex_documents = [\n    (\n        'index',\n        'more-itertools.tex',\n        'more-itertools Documentation',\n        'Erik Rose',\n        'manual',\n    ),\n]\n\n# The name of an image file (relative to this directory) to place at the top of\n# the title page.\n# latex_logo = None\n\n# For \"manual\" documents, if this is true, then toplevel headings are parts,\n# not chapters.\n# latex_use_parts = False\n\n# If true, show page references after internal links.\n# latex_show_pagerefs = False\n\n# If true, show URL addresses after external links.\n# latex_show_urls = False\n\n# Documents to append as an appendix to all manuals.\n# latex_appendices = []\n\n# If false, no module index is generated.\n# latex_domain_indices = True\n\n\n# -- Options for manual page output --------------------------------------------\n\n# One entry per manual page. List of tuples\n# (source start file, name, description, authors, manual section).\nman_pages = [\n    (\n        'index',\n        'more-itertools',\n        'more-itertools Documentation',\n        ['Erik Rose'],\n        1,\n    )\n]\n\n# If true, show URL addresses after external links.\n# man_show_urls = False\n\n\n# -- Options for Texinfo output ------------------------------------------------\n\n# Grouping the document tree into Texinfo files. List of tuples\n# (source start file, target name, title, author,\n#  dir menu entry, description, category)\ntexinfo_documents = [\n    (\n        'index',\n        'more-itertools',\n        'more-itertools Documentation',\n        'Erik Rose',\n        'more-itertools',\n        'One line description of project.',\n        'Miscellaneous',\n    ),\n]\n\n# Documents to append as an appendix to all manuals.\n# texinfo_appendices = []\n\n# If false, no module index is generated.\n# texinfo_domain_indices = True\n\n# How to display URL addresses: 'footnote', 'no', or 'inline'.\n# texinfo_show_urls = 'footnote'",
+        "imports": [
+          "import sys",
+          "import os",
+          "import more_itertools"
+        ],
+        "is_test": false
+      }
+    ],
+    "attempts": [
+      {
+        "number": 1,
+        "patch": "--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -4300,7 +4300,7 @@\n                 return False\n             seenset_add(element)\n         except TypeError:\n-            if element in seenlist:\n+            if element in seenlist and not isinstance(element, bool):\n                 return False\n             seenlist_add(element)\n     return True\n",
+        "outcome": "failing_test_remains"
+      },
+      {
+        "number": 2,
+        "patch": "--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -4300,7 +4300,7 @@\n                 return False\n             seenset_add(element)\n         except TypeError:\n-            if element in seenlist:\n+            if element in seenlist and not isinstance(element, bool):\n                 return False\n             seenlist_add(element)\n     return True\n",
+        "outcome": "failing_test_remains"
+      }
+    ],
+    "retry_count": 1,
+    "model_usage_recorded": true,
+    "patch": "--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -4300,7 +4300,7 @@\n                 return False\n             seenset_add(element)\n         except TypeError:\n-            if element in seenlist:\n+            if element in seenlist and not isinstance(element, bool):\n                 return False\n             seenlist_add(element)\n     return True\n",
+    "edits": [
+      {
+        "path": "more_itertools/more.py",
+        "old": "        except TypeError:\n            if element in seenlist:\n                return False\n            seenlist_add(element)",
+        "new": "        except TypeError:\n            if element in seenlist and not isinstance(element, bool):\n                return False\n            seenlist_add(element)"
+      }
+    ],
+    "verification": {
+      "exit_code": 1,
+      "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-qz7bbgdi\nconfigfile: pyproject.toml\ncollected 1 item\n\ntests/test_bugtrace_reproduction.py F                                    [100%]\n\n=================================== FAILURES ===================================\n_________________________ test_falsey_key_is_honoured __________________________\n\n    def test_falsey_key_is_honoured():\n        normalizer = FalseyNormalizer()\n        assert not normalizer\n>       assert all_unique([\"A\", \"B\", \"C\", \"b\"], key=normalizer) is False\nE       AssertionError: assert True is False\nE        +  where True = all_unique(['A', 'B', 'C', 'b'], key=<tests.test_bugtrace_reproduction.FalseyNormalizer object at 0x7ff133406a70>)\n\ntests/test_bugtrace_reproduction.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured - Ass...\n============================== 1 failed in 0.04s ===============================\nBUGTRACE_REPORT={\"collected\": 1, \"passed\": 0, \"failed\": 1, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured\"]}\n",
+      "duration": 0.8899999999994179,
+      "valid": true,
+      "report": {
+        "collected": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "errors": 0,
+        "nodeids": [
+          "tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured"
+        ]
+      },
+      "command": "python -m pytest tests/test_bugtrace_reproduction.py::test_falsey_key_is_honoured",
+      "image": "bugtrace-runner:local",
+      "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+    },
+    "category": "RETRY_BUDGET_EXHAUSTED",
+    "message": "Candidate did not repair the failing test within the attempt budget",
+    "duration": 320.3119999999981,
+    "finished_at": "2026-11-23T01:00:34.578658+00:00"
+  },
+  "events": [
+    {
+      "timestamp": "2026-11-23T00:55:14.276137+00:00",
+      "stage": "prepare_repository",
+      "status": "running",
+      "id": 1
+    },
+    {
+      "timestamp": "2026-11-23T00:55:17.537838+00:00",
+      "stage": "prepare_repository",
+      "status": "complete",
+      "duration": 3.25,
+      "id": 2
+    },
+    {
+      "timestamp": "2026-11-23T00:55:17.550848+00:00",
+      "stage": "reproduce_failure",
+      "status": "running",
+      "id": 3
+    },
+    {
+      "timestamp": "2026-11-23T00:55:18.798303+00:00",
+      "stage": "reproduce_failure",
+      "status": "complete",
+      "duration": 1.25,
+      "id": 4
+    },
+    {
+      "timestamp": "2026-11-23T00:55:18.808984+00:00",
+      "stage": "index_python",
+      "status": "running",
+      "id": 5
+    },
+    {
+      "timestamp": "2026-11-23T00:55:18.949111+00:00",
+      "stage": "index_python",
+      "status": "complete",
+      "duration": 0.13999999999941792,
+      "id": 6
+    },
+    {
+      "timestamp": "2026-11-23T00:55:18.960634+00:00",
+      "stage": "retrieve_evidence",
+      "status": "running",
+      "id": 7
+    },
+    {
+      "timestamp": "2026-11-23T00:55:19.017799+00:00",
+      "stage": "retrieve_evidence",
+      "status": "complete",
+      "duration": 0.0470000000022992,
+      "id": 8
+    },
+    {
+      "timestamp": "2026-11-23T00:55:19.028972+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "running",
+      "id": 9
+    },
+    {
+      "timestamp": "2026-11-23T00:58:59.283269+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "complete",
+      "duration": 220.25,
+      "id": 10
+    },
+    {
+      "timestamp": "2026-11-23T00:58:59.471963+00:00",
+      "stage": "verify_original_failure",
+      "status": "running",
+      "id": 11
+    },
+    {
+      "timestamp": "2026-11-23T00:59:01.692446+00:00",
+      "stage": "verify_original_failure",
+      "status": "complete",
+      "duration": 2.2040000000015425,
+      "id": 12
+    },
+    {
+      "timestamp": "2026-11-23T00:59:01.712446+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "running",
+      "id": 13
+    },
+    {
+      "timestamp": "2026-11-23T01:00:33.239804+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "complete",
+      "duration": 91.51499999999942,
+      "id": 14
+    },
+    {
+      "timestamp": "2026-11-23T01:00:33.413182+00:00",
+      "stage": "verify_original_failure",
+      "status": "running",
+      "id": 15
+    },
+    {
+      "timestamp": "2026-11-23T01:00:34.567046+00:00",
+      "stage": "verify_original_failure",
+      "status": "complete",
+      "duration": 1.1409999999996217,
+      "id": 16
+    },
+    {
+      "timestamp": "2026-11-23T01:00:34.584658+00:00",
+      "stage": "finalize",
+      "status": "failed",
+      "category": "RETRY_BUDGET_EXHAUSTED",
+      "duration": 320.3119999999981,
+      "id": 17
+    }
+  ]
+}

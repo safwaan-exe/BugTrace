@@ -1,0 +1,14 @@
+services:
+  runner-image:
+    build:
+      context: ./docker
+      dockerfile: runner.Dockerfile
+    image: bugtrace-runner:local
+    profiles: [build]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 512m
+    cpus: 1

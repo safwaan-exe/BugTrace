@@ -1,0 +1,32 @@
+{
+  "experiment": "0c7d5e33d180492cbc19ede3ffdf53d2",
+  "created_at": "2026-11-22T19:09:08.153735+00:00",
+  "model": "qwen2.5-coder:3b",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.10.11",
+  "context": 4096,
+  "max_tokens": 1024,
+  "timeout": 180,
+  "strategies": [
+    "minimal",
+    "retrieval",
+    "diagnosis",
+    "full"
+  ],
+  "cases": [
+    "aggregation",
+    "boundary",
+    "null-handling",
+    "off-by-one",
+    "regression-trap",
+    "validation",
+    "wrong-call"
+  ],
+  "runner_image_id": "sha256:91cd4a324e7dffdd69ef17f466474c9b707ee4b401d782a3079a1410c2ba7480",
+  "engine_source_hashes": "engine-source-sha256.json",
+  "limitations": [
+    "Single run per case/strategy on a developer CPU workstation; timings include normal background activity.",
+    "Historical MODEL_OUTPUT_INVALID responses did not persist provider usage; totals must report partial usage as unknown.",
+    "Retrieval metrics measure code ranking, including ranking not supplied to the minimal-context strategy."
+  ]
+}

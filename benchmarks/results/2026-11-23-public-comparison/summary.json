@@ -1,0 +1,81 @@
+{
+  "context": 6144,
+  "max_tokens": 2048,
+  "timeout": 300,
+  "results": [
+    {
+      "model": "qwen2.5-coder:3b",
+      "case": "more-itertools-all-unique",
+      "exit_code": 1,
+      "category": "RETRY_BUDGET_EXHAUSTED",
+      "duration": 320.3119999999981,
+      "artifact": "model-1/more-itertools-all-unique/result.json"
+    },
+    {
+      "model": "qwen2.5-coder:3b",
+      "case": "more-itertools-chunked-even",
+      "exit_code": 1,
+      "category": "RETRY_BUDGET_EXHAUSTED",
+      "duration": 213.46900000000096,
+      "artifact": "model-1/more-itertools-chunked-even/result.json"
+    },
+    {
+      "model": "qwen2.5-coder:3b",
+      "case": "more-itertools-ichunked",
+      "exit_code": 1,
+      "category": "RETRY_BUDGET_EXHAUSTED",
+      "duration": 255.875,
+      "artifact": "model-1/more-itertools-ichunked/result.json"
+    },
+    {
+      "model": "qwen2.5-coder:3b",
+      "case": "more-itertools-numeric-range",
+      "exit_code": 1,
+      "category": "MODEL_OUTPUT_INVALID",
+      "duration": 107.48500000000058,
+      "artifact": "model-1/more-itertools-numeric-range/result.json"
+    },
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-all-unique",
+      "exit_code": 1,
+      "category": "MODEL_TIMEOUT",
+      "duration": 305.54599999999846,
+      "artifact": "model-2/more-itertools-all-unique/result.json"
+    },
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-chunked-even",
+      "exit_code": 1,
+      "category": "MODEL_TIMEOUT",
+      "duration": 304.7340000000004,
+      "artifact": "model-2/more-itertools-chunked-even/result.json"
+    },
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-ichunked",
+      "exit_code": 1,
+      "category": "REPOSITORY_ACCESS_FAILURE",
+      "duration": 0.18699999999807915,
+      "artifact": "model-2/more-itertools-ichunked/result.json"
+    },
+    {
+      "model": "phi3:mini",
+      "case": "more-itertools-numeric-range",
+      "exit_code": 1,
+      "category": "CONTROL_OR_SETUP_FAILURE",
+      "duration": null,
+      "artifact": "model-2/more-itertools-numeric-range/result.json"
+    }
+  ],
+  "by_model": {
+    "qwen2.5-coder:3b": {
+      "verified": 0,
+      "completed": 4
+    },
+    "phi3:mini": {
+      "verified": 0,
+      "completed": 4
+    }
+  }
+}

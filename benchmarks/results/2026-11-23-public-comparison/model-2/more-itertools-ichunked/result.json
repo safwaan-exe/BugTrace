@@ -1,0 +1,189 @@
+{
+  "case": {
+    "id": "more-itertools-ichunked",
+    "role": "held-out from model-feedback tuning",
+    "url": "https://github.com/more-itertools/more-itertools",
+    "buggy_commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+    "fixed_commit": "f89d7a3331ba6b5421273e556c0a738e3dd1dd35",
+    "provenance": "https://github.com/more-itertools/more-itertools/pull/1305",
+    "issue": "ichunked should agree with chunked for zero and negative chunk sizes. For a nonempty iterator and n=0, it must yield nothing and leave the iterator unconsumed. A negative n must raise ValueError with message 'n must be at least 0' before reading input. Preserve normal positive-size and n=None behavior.",
+    "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+    "regression_command": "python -m pytest tests/test_more.py::IchunkedTests"
+  },
+  "created_at": "2026-11-23T01:21:40.778619+00:00",
+  "model": "phi3:mini",
+  "context": 6144,
+  "max_tokens": 2048,
+  "timeout": 300,
+  "reproducer_sha256": "f791e5341aaefb1bd1624579072ee4a3a00bb5b09d2fad39689f38b160bb9847",
+  "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+  "controls": {
+    "buggy": {
+      "commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+      "reproduction": {
+        "exit_code": 1,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-c2sxuwra\nconfigfile: pyproject.toml\ncollected 2 items\n\ntests/test_bugtrace_reproduction.py FF                                   [100%]\n\n=================================== FAILURES ===================================\n__________________________ test_zero_preserves_input ___________________________\n\n    def test_zero_preserves_input():\n        source = iter([10, 20, 30])\n        sentinel = object()\n>       assert next(ichunked(source, 0), sentinel) is sentinel\n\ntests/test_bugtrace_reproduction.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\niterable = <list_iterator object at 0x726b5f0c4eb0>, n = 0\n\n    def ichunked(iterable, n):\n        \"\"\"Break *iterable* into sub-iterables with *n* elements each.\n        :func:`ichunked` is like :func:`chunked`, but it yields iterables\n        instead of lists.\n    \n        If the sub-iterables are read in order, the elements of *iterable*\n        won't be stored in memory.\n        If they are read out of order, :func:`itertools.tee` is used to cache\n        elements as necessary.\n    \n        >>> from itertools import count\n        >>> all_chunks = ichunked(count(), 4)\n        >>> c_1, c_2, c_3 = next(all_chunks), next(all_chunks), next(all_chunks)\n        >>> list(c_2)  # c_1's elements have been cached; c_3's haven't been\n        [4, 5, 6, 7]\n        >>> list(c_1)\n        [0, 1, 2, 3]\n        >>> list(c_3)\n        [8, 9, 10, 11]\n    \n        \"\"\"\n        iterator = iter(iterable)\n        for first in iterator:\n>           rest = islice(iterator, n - 1)\nE           ValueError: Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.\n\nmore_itertools/more.py:3723: ValueError\n________________________ test_negative_preserves_input _________________________\n\n    def test_negative_preserves_input():\n        source = iter([10, 20])\n        with pytest.raises(ValueError, match=\"n must be at least 0\"):\n>           next(ichunked(source, -1))\n\ntests/test_bugtrace_reproduction.py:16: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\niterable = <list_iterator object at 0x726b5ef04f40>, n = -1\n\n    def ichunked(iterable, n):\n        \"\"\"Break *iterable* into sub-iterables with *n* elements each.\n        :func:`ichunked` is like :func:`chunked`, but it yields iterables\n        instead of lists.\n    \n        If the sub-iterables are read in order, the elements of *iterable*\n        won't be stored in memory.\n        If they are read out of order, :func:`itertools.tee` is used to cache\n        elements as necessary.\n    \n        >>> from itertools import count\n        >>> all_chunks = ichunked(count(), 4)\n        >>> c_1, c_2, c_3 = next(all_chunks), next(all_chunks), next(all_chunks)\n        >>> list(c_2)  # c_1's elements have been cached; c_3's haven't been\n        [4, 5, 6, 7]\n        >>> list(c_1)\n        [0, 1, 2, 3]\n        >>> list(c_3)\n        [8, 9, 10, 11]\n    \n        \"\"\"\n        iterator = iter(iterable)\n        for first in iterator:\n>           rest = islice(iterator, n - 1)\nE           ValueError: Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.\n\nmore_itertools/more.py:3723: ValueError\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_negative_preserves_input():\n        source = iter([10, 20])\n>       with pytest.raises(ValueError, match=\"n must be at least 0\"):\nE       AssertionError: Regex pattern did not match.\nE        Regex: 'n must be at least 0'\nE        Input: 'Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.'\n\ntests/test_bugtrace_reproduction.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_zero_preserves_input - Value...\nFAILED tests/test_bugtrace_reproduction.py::test_negative_preserves_input - A...\n============================== 2 failed in 0.13s ===============================\nBUGTRACE_REPORT={\"collected\": 2, \"passed\": 0, \"failed\": 2, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_zero_preserves_input\", \"tests/test_bugtrace_reproduction.py::test_negative_preserves_input\"]}\n",
+        "duration": 4.0790000000015425,
+        "valid": true,
+        "report": {
+          "collected": 2,
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_bugtrace_reproduction.py::test_zero_preserves_input",
+            "tests/test_bugtrace_reproduction.py::test_negative_preserves_input"
+          ]
+        },
+        "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      },
+      "regression": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-myhu5v01\nconfigfile: pyproject.toml\ncollected 7 items\n\ntests/test_more.py .......                                               [100%]\n\n============================== 7 passed in 0.29s ===============================\nBUGTRACE_REPORT={\"collected\": 7, \"passed\": 7, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::IchunkedTests::test_even\", \"tests/test_more.py::IchunkedTests::test_laziness\", \"tests/test_more.py::IchunkedTests::test_memory_in_order\", \"tests/test_more.py::IchunkedTests::test_negative\", \"tests/test_more.py::IchunkedTests::test_odd\", \"tests/test_more.py::IchunkedTests::test_out_of_order\", \"tests/test_more.py::IchunkedTests::test_zero\"]}\n",
+        "duration": 1.0,
+        "valid": true,
+        "report": {
+          "collected": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_more.py::IchunkedTests::test_even",
+            "tests/test_more.py::IchunkedTests::test_laziness",
+            "tests/test_more.py::IchunkedTests::test_memory_in_order",
+            "tests/test_more.py::IchunkedTests::test_negative",
+            "tests/test_more.py::IchunkedTests::test_odd",
+            "tests/test_more.py::IchunkedTests::test_out_of_order",
+            "tests/test_more.py::IchunkedTests::test_zero"
+          ]
+        },
+        "command": "python -m pytest tests/test_more.py::IchunkedTests",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      }
+    },
+    "upstream_fixed": {
+      "commit": "f89d7a3331ba6b5421273e556c0a738e3dd1dd35",
+      "reproduction": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-23xvo2ix\nconfigfile: pyproject.toml\ncollected 2 items\n\ntests/test_bugtrace_reproduction.py ..                                   [100%]\n\n============================== 2 passed in 0.04s ===============================\nBUGTRACE_REPORT={\"collected\": 2, \"passed\": 2, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_zero_preserves_input\", \"tests/test_bugtrace_reproduction.py::test_negative_preserves_input\"]}\n",
+        "duration": 0.875,
+        "valid": true,
+        "report": {
+          "collected": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_bugtrace_reproduction.py::test_zero_preserves_input",
+            "tests/test_bugtrace_reproduction.py::test_negative_preserves_input"
+          ]
+        },
+        "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      },
+      "regression": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-ej6xai_e\nconfigfile: pyproject.toml\ncollected 8 items\n\ntests/test_more.py ........                                              [100%]\n\n============================== 8 passed in 0.23s ===============================\nBUGTRACE_REPORT={\"collected\": 8, \"passed\": 8, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::IchunkedTests::test_even\", \"tests/test_more.py::IchunkedTests::test_laziness\", \"tests/test_more.py::IchunkedTests::test_memory_in_order\", \"tests/test_more.py::IchunkedTests::test_negative\", \"tests/test_more.py::IchunkedTests::test_odd\", \"tests/test_more.py::IchunkedTests::test_out_of_order\", \"tests/test_more.py::IchunkedTests::test_zero\", \"tests/test_more.py::IchunkedTests::test_zero_nonempty\"]}\n",
+        "duration": 1.110000000000582,
+        "valid": true,
+        "report": {
+          "collected": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_more.py::IchunkedTests::test_even",
+            "tests/test_more.py::IchunkedTests::test_laziness",
+            "tests/test_more.py::IchunkedTests::test_memory_in_order",
+            "tests/test_more.py::IchunkedTests::test_negative",
+            "tests/test_more.py::IchunkedTests::test_odd",
+            "tests/test_more.py::IchunkedTests::test_out_of_order",
+            "tests/test_more.py::IchunkedTests::test_zero",
+            "tests/test_more.py::IchunkedTests::test_zero_nonempty"
+          ]
+        },
+        "command": "python -m pytest tests/test_more.py::IchunkedTests",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      }
+    }
+  },
+  "runtime": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "engine_sha256": {
+    "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+    "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+    "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+    "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+    "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+    "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+    "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+    "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+    "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+    "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+    "workflow.py": "5b2b78a4bf02053421f377232e728b85aedbcdd26d88cace77393ae1f7428304",
+    "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+  },
+  "ollama_version": "0.33.3",
+  "model_digest": "4f222292793889a9a40a020799cfd28d53f3e01af25d48e06c5e708610fc47e9",
+  "model_run": {
+    "id": "1c2b339d96624574abca52d2fd248468",
+    "status": "failed",
+    "created_at": "2026-11-23T01:21:55.417650+00:00",
+    "config": {
+      "url": "https://github.com/more-itertools/more-itertools",
+      "ref": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+      "issue": "ichunked should agree with chunked for zero and negative chunk sizes. For a nonempty iterator and n=0, it must yield nothing and leave the iterator unconsumed. A negative n must raise ValueError with message 'n must be at least 0' before reading input. Preserve normal positive-size and n=None behavior.",
+      "stack_trace": "",
+      "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+      "regression_command": "python -m pytest tests/test_more.py::IchunkedTests",
+      "model": "phi3:mini",
+      "strategy": "full",
+      "attempts": 2,
+      "context": 6144,
+      "max_tokens": 2048,
+      "timeout": 300
+    },
+    "approved": false,
+    "retrieval": [],
+    "hypotheses": [],
+    "model_calls": [],
+    "category": "REPOSITORY_ACCESS_FAILURE",
+    "message": "GitHub unavailable, rate limited, or repository not public",
+    "duration": 0.18699999999807915,
+    "finished_at": "2026-11-23T01:21:55.605992+00:00"
+  },
+  "events": [
+    {
+      "timestamp": "2026-11-23T01:21:55.439118+00:00",
+      "stage": "prepare_repository",
+      "status": "running",
+      "id": 1
+    },
+    {
+      "timestamp": "2026-11-23T01:21:55.591217+00:00",
+      "stage": "prepare_repository",
+      "status": "failed",
+      "duration": 0.15599999999903957,
+      "id": 2
+    },
+    {
+      "timestamp": "2026-11-23T01:21:55.605992+00:00",
+      "stage": "finalize",
+      "status": "failed",
+      "category": "REPOSITORY_ACCESS_FAILURE",
+      "duration": 0.18699999999807915,
+      "id": 3
+    }
+  ]
+}

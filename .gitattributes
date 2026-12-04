@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+benchmarks/results/2026-11-23-pipeline-snapshot/** -text -eol

@@ -1,0 +1,42 @@
+{
+  "overall": {
+    "cases": 1,
+    "localization_cases": 1,
+    "recall_at_5": 1.0,
+    "recall_at_10": 1.0,
+    "mrr": 1.0,
+    "top1": 1.0,
+    "verified_fix_rate": 1.0,
+    "regression_rate": 0.0,
+    "valid_test_execution_rate": 1.0,
+    "inconclusive_rate": 0.0,
+    "median_seconds": 47.8130000000001,
+    "cost_per_verified_fix": null,
+    "model_calls": 2,
+    "known_model_calls": 2,
+    "tokens": 1457,
+    "known_tokens": 1457,
+    "usage_complete": true
+  },
+  "by_strategy": {
+    "full": {
+      "cases": 1,
+      "localization_cases": 1,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "top1": 1.0,
+      "verified_fix_rate": 1.0,
+      "regression_rate": 0.0,
+      "valid_test_execution_rate": 1.0,
+      "inconclusive_rate": 0.0,
+      "median_seconds": 47.8130000000001,
+      "cost_per_verified_fix": null,
+      "model_calls": 2,
+      "known_model_calls": 2,
+      "tokens": 1457,
+      "known_tokens": 1457,
+      "usage_complete": true
+    }
+  }
+}

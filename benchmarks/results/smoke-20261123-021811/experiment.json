@@ -1,0 +1,17 @@
+{
+  "experiment": "ab42a8ba11204dca84bb61a21eb2f4aa",
+  "created_at": "2026-11-22T20:48:13.534991+00:00",
+  "model": "qwen2.5-coder:3b",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.10.11",
+  "context": 4096,
+  "max_tokens": 1024,
+  "timeout": 180,
+  "strategies": [
+    "full"
+  ],
+  "cases": [
+    "boundary"
+  ],
+  "runner_image_id": "sha256:91cd4a324e7dffdd69ef17f466474c9b707ee4b401d782a3079a1410c2ba7480"
+}

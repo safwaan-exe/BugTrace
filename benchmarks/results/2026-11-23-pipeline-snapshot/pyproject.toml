@@ -1,0 +1,18 @@
+[project]
+name = "bugtrace"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["fastapi==0.115.12", "uvicorn==0.34.2", "pydantic==2.11.4", "httpx==0.28.1", "langgraph==0.3.34"]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.5", "ruff==0.11.8"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
