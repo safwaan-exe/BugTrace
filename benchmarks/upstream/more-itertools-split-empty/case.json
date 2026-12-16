@@ -1,0 +1,11 @@
+{
+  "id": "more-itertools-split-empty",
+  "role": "fresh release evaluation, selected before generation",
+  "url": "https://github.com/more-itertools/more-itertools",
+  "buggy_commit": "d92f081a089714e0aa92434c797fdd1a06da1290",
+  "fixed_commit": "3e87c08ac878f4bb79349d38ac69ba75c45dc5bf",
+  "provenance": "https://github.com/more-itertools/more-itertools/pull/1253",
+  "issue": "With maxsplit=0, split_before, split_after, and split_when produce an empty group for an empty iterable. They should yield no groups. A nonempty input should still yield one unsplit group without evaluating the predicate.",
+  "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+  "regression_command": "python -m pytest tests/test_more.py::SplitBeforeTest tests/test_more.py::SplitAfterTest tests/test_more.py::SplitWhenTests"
+}

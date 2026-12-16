@@ -53,12 +53,23 @@ def cached_source(case, sha, kind, reproducer):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=["more-itertools-all-unique", *CASES], required=True)
+    parser.add_argument(
+        "--case",
+        choices=[
+            "more-itertools-all-unique",
+            *CASES,
+            "more-itertools-split-empty",
+            "more-itertools-falsy-exception",
+        ],
+        required=True,
+    )
     parser.add_argument("--model", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--context", type=int, default=6144)
     parser.add_argument("--max-tokens", type=int, default=2048)
     parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--attempts", type=int, default=2)
+    parser.add_argument("--ranker", choices=("bm25", "current"), default="current")
     args = parser.parse_args()
     source = Path("benchmarks/upstream") / args.case
     case = json.loads((source / "case.json").read_text(encoding="utf-8"))
@@ -73,6 +84,7 @@ def main():
         context=args.context,
         max_tokens=args.max_tokens,
         timeout=args.timeout,
+        attempts=args.attempts,
     )
     roots = {
         label: cached_source(case, case[key], label, reproducer)
@@ -87,6 +99,8 @@ def main():
         context=args.context,
         max_tokens=args.max_tokens,
         timeout=args.timeout,
+        attempts=args.attempts,
+        ranker=args.ranker,
         runtime={"python": platform.python_version(), "platform": platform.platform()},
         source_mode="verified cached snapshot replay; no GitHub requests",
         upstream_commit=case["buggy_commit"],
@@ -144,7 +158,7 @@ def main():
         )
     )
     print(f"Model replay: {args.model}; {case['id']}", flush=True)
-    Engine(store).execute(rid, prepared=roots["buggy"])
+    Engine(store).execute(rid, prepared=roots["buggy"], lexical_only=args.ranker == "bm25")
     metadata["model_run"] = store.get(rid)
     metadata["events"] = store.events(rid)
     save()

@@ -1,0 +1,846 @@
+{
+  "case": {
+    "id": "more-itertools-ichunked",
+    "role": "held-out from model-feedback tuning",
+    "url": "https://github.com/more-itertools/more-itertools",
+    "buggy_commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+    "fixed_commit": "f89d7a3331ba6b5421273e556c0a738e3dd1dd35",
+    "provenance": "https://github.com/more-itertools/more-itertools/pull/1305",
+    "issue": "ichunked should agree with chunked for zero and negative chunk sizes. For a nonempty iterator and n=0, it must yield nothing and leave the iterator unconsumed. A negative n must raise ValueError with message 'n must be at least 0' before reading input. Preserve normal positive-size and n=None behavior.",
+    "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+    "regression_command": "python -m pytest tests/test_more.py::IchunkedTests"
+  },
+  "created_at": "2026-12-04T07:53:06.978797+00:00",
+  "model": "qwen2.5-coder:3b",
+  "context": 4096,
+  "max_tokens": 1024,
+  "timeout": 180,
+  "attempts": 2,
+  "ranker": "current",
+  "runtime": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "source_mode": "verified cached snapshot replay; no GitHub requests",
+  "upstream_commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+  "reproducer_sha256": "f791e5341aaefb1bd1624579072ee4a3a00bb5b09d2fad39689f38b160bb9847",
+  "engine_sha256": {
+    "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+    "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+    "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+    "hybrid.py": "048b5d281d073cc3538e00a95027524e470f51a27150a867fc8ab3df97ddcb0a",
+    "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+    "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+    "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+    "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+    "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+    "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+    "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+    "workflow.py": "9a7a01414ee9df7a655c6b353479539d008343474b9f6f9db50a741a8f5ff824",
+    "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+  },
+  "controls": {
+    "buggy": {
+      "commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+      "reproduction": {
+        "exit_code": 1,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-3iguk124\nconfigfile: pyproject.toml\ncollected 2 items\n\ntests/test_bugtrace_reproduction.py FF                                   [100%]\n\n=================================== FAILURES ===================================\n__________________________ test_zero_preserves_input ___________________________\n\n    def test_zero_preserves_input():\n        source = iter([10, 20, 30])\n        sentinel = object()\n>       assert next(ichunked(source, 0), sentinel) is sentinel\n\ntests/test_bugtrace_reproduction.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\niterable = <list_iterator object at 0x7bbba142cb20>, n = 0\n\n    def ichunked(iterable, n):\n        \"\"\"Break *iterable* into sub-iterables with *n* elements each.\n        :func:`ichunked` is like :func:`chunked`, but it yields iterables\n        instead of lists.\n    \n        If the sub-iterables are read in order, the elements of *iterable*\n        won't be stored in memory.\n        If they are read out of order, :func:`itertools.tee` is used to cache\n        elements as necessary.\n    \n        >>> from itertools import count\n        >>> all_chunks = ichunked(count(), 4)\n        >>> c_1, c_2, c_3 = next(all_chunks), next(all_chunks), next(all_chunks)\n        >>> list(c_2)  # c_1's elements have been cached; c_3's haven't been\n        [4, 5, 6, 7]\n        >>> list(c_1)\n        [0, 1, 2, 3]\n        >>> list(c_3)\n        [8, 9, 10, 11]\n    \n        \"\"\"\n        iterator = iter(iterable)\n        for first in iterator:\n>           rest = islice(iterator, n - 1)\nE           ValueError: Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.\n\nmore_itertools/more.py:3723: ValueError\n________________________ test_negative_preserves_input _________________________\n\n    def test_negative_preserves_input():\n        source = iter([10, 20])\n        with pytest.raises(ValueError, match=\"n must be at least 0\"):\n>           next(ichunked(source, -1))\n\ntests/test_bugtrace_reproduction.py:16: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\niterable = <list_iterator object at 0x7bbba1270fa0>, n = -1\n\n    def ichunked(iterable, n):\n        \"\"\"Break *iterable* into sub-iterables with *n* elements each.\n        :func:`ichunked` is like :func:`chunked`, but it yields iterables\n        instead of lists.\n    \n        If the sub-iterables are read in order, the elements of *iterable*\n        won't be stored in memory.\n        If they are read out of order, :func:`itertools.tee` is used to cache\n        elements as necessary.\n    \n        >>> from itertools import count\n        >>> all_chunks = ichunked(count(), 4)\n        >>> c_1, c_2, c_3 = next(all_chunks), next(all_chunks), next(all_chunks)\n        >>> list(c_2)  # c_1's elements have been cached; c_3's haven't been\n        [4, 5, 6, 7]\n        >>> list(c_1)\n        [0, 1, 2, 3]\n        >>> list(c_3)\n        [8, 9, 10, 11]\n    \n        \"\"\"\n        iterator = iter(iterable)\n        for first in iterator:\n>           rest = islice(iterator, n - 1)\nE           ValueError: Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.\n\nmore_itertools/more.py:3723: ValueError\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_negative_preserves_input():\n        source = iter([10, 20])\n>       with pytest.raises(ValueError, match=\"n must be at least 0\"):\nE       AssertionError: Regex pattern did not match.\nE        Regex: 'n must be at least 0'\nE        Input: 'Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.'\n\ntests/test_bugtrace_reproduction.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_zero_preserves_input - Value...\nFAILED tests/test_bugtrace_reproduction.py::test_negative_preserves_input - A...\n============================== 2 failed in 0.17s ===============================\nBUGTRACE_REPORT={\"collected\": 2, \"passed\": 0, \"failed\": 2, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_zero_preserves_input\", \"tests/test_bugtrace_reproduction.py::test_negative_preserves_input\"]}\n",
+        "duration": 1.2189999999973224,
+        "valid": true,
+        "report": {
+          "collected": 2,
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_bugtrace_reproduction.py::test_zero_preserves_input",
+            "tests/test_bugtrace_reproduction.py::test_negative_preserves_input"
+          ]
+        },
+        "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      },
+      "regression": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-b0ufq7ca\nconfigfile: pyproject.toml\ncollected 7 items\n\ntests/test_more.py .......                                               [100%]\n\n============================== 7 passed in 0.30s ===============================\nBUGTRACE_REPORT={\"collected\": 7, \"passed\": 7, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::IchunkedTests::test_even\", \"tests/test_more.py::IchunkedTests::test_laziness\", \"tests/test_more.py::IchunkedTests::test_memory_in_order\", \"tests/test_more.py::IchunkedTests::test_negative\", \"tests/test_more.py::IchunkedTests::test_odd\", \"tests/test_more.py::IchunkedTests::test_out_of_order\", \"tests/test_more.py::IchunkedTests::test_zero\"]}\n",
+        "duration": 1.2190000000118744,
+        "valid": true,
+        "report": {
+          "collected": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_more.py::IchunkedTests::test_even",
+            "tests/test_more.py::IchunkedTests::test_laziness",
+            "tests/test_more.py::IchunkedTests::test_memory_in_order",
+            "tests/test_more.py::IchunkedTests::test_negative",
+            "tests/test_more.py::IchunkedTests::test_odd",
+            "tests/test_more.py::IchunkedTests::test_out_of_order",
+            "tests/test_more.py::IchunkedTests::test_zero"
+          ]
+        },
+        "command": "python -m pytest tests/test_more.py::IchunkedTests",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      }
+    },
+    "upstream_fixed": {
+      "commit": "f89d7a3331ba6b5421273e556c0a738e3dd1dd35",
+      "reproduction": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-k4yucve0\nconfigfile: pyproject.toml\ncollected 2 items\n\ntests/test_bugtrace_reproduction.py ..                                   [100%]\n\n============================== 2 passed in 0.04s ===============================\nBUGTRACE_REPORT={\"collected\": 2, \"passed\": 2, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_zero_preserves_input\", \"tests/test_bugtrace_reproduction.py::test_negative_preserves_input\"]}\n",
+        "duration": 0.8899999999994179,
+        "valid": true,
+        "report": {
+          "collected": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_bugtrace_reproduction.py::test_zero_preserves_input",
+            "tests/test_bugtrace_reproduction.py::test_negative_preserves_input"
+          ]
+        },
+        "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      },
+      "regression": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-iwn6fwsc\nconfigfile: pyproject.toml\ncollected 8 items\n\ntests/test_more.py ........                                              [100%]\n\n============================== 8 passed in 0.26s ===============================\nBUGTRACE_REPORT={\"collected\": 8, \"passed\": 8, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::IchunkedTests::test_even\", \"tests/test_more.py::IchunkedTests::test_laziness\", \"tests/test_more.py::IchunkedTests::test_memory_in_order\", \"tests/test_more.py::IchunkedTests::test_negative\", \"tests/test_more.py::IchunkedTests::test_odd\", \"tests/test_more.py::IchunkedTests::test_out_of_order\", \"tests/test_more.py::IchunkedTests::test_zero\", \"tests/test_more.py::IchunkedTests::test_zero_nonempty\"]}\n",
+        "duration": 1.2339999999967404,
+        "valid": true,
+        "report": {
+          "collected": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_more.py::IchunkedTests::test_even",
+            "tests/test_more.py::IchunkedTests::test_laziness",
+            "tests/test_more.py::IchunkedTests::test_memory_in_order",
+            "tests/test_more.py::IchunkedTests::test_negative",
+            "tests/test_more.py::IchunkedTests::test_odd",
+            "tests/test_more.py::IchunkedTests::test_out_of_order",
+            "tests/test_more.py::IchunkedTests::test_zero",
+            "tests/test_more.py::IchunkedTests::test_zero_nonempty"
+          ]
+        },
+        "command": "python -m pytest tests/test_more.py::IchunkedTests",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      }
+    }
+  },
+  "ollama_version": "0.33.3",
+  "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+  "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+  "model_run": {
+    "id": "4f9e11d9243a4363af87aea04b0aa763",
+    "status": "failed",
+    "created_at": "2026-12-04T07:53:13.030044+00:00",
+    "config": {
+      "url": "https://github.com/more-itertools/more-itertools",
+      "ref": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+      "issue": "ichunked should agree with chunked for zero and negative chunk sizes. For a nonempty iterator and n=0, it must yield nothing and leave the iterator unconsumed. A negative n must raise ValueError with message 'n must be at least 0' before reading input. Preserve normal positive-size and n=None behavior.",
+      "stack_trace": "",
+      "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+      "regression_command": "python -m pytest tests/test_more.py::IchunkedTests",
+      "model": "qwen2.5-coder:3b",
+      "strategy": "full",
+      "attempts": 2,
+      "context": 4096,
+      "max_tokens": 1024,
+      "timeout": 180
+    },
+    "approved": false,
+    "retrieval": [
+      {
+        "path": "more_itertools/more.py",
+        "start": 215,
+        "end": 250,
+        "symbol": "chunked",
+        "source": "def chunked(iterable, n, strict=False):\n    \"\"\"Break *iterable* into lists of length *n*:\n\n        >>> list(chunked([1, 2, 3, 4, 5, 6], 3))\n        [[1, 2, 3], [4, 5, 6]]\n\n    By the default, the last yielded list will have fewer than *n* elements\n    if the length of *iterable* is not divisible by *n*:\n\n        >>> list(chunked([1, 2, 3, 4, 5, 6, 7, 8], 3))\n        [[1, 2, 3], [4, 5, 6], [7, 8]]\n\n    To use a fill-in value instead, see the :func:`grouper` recipe.\n\n    If the length of *iterable* is not divisible by *n* and *strict* is\n    ``True``, then ``ValueError`` will be raised before the last\n    list is yielded.\n\n    \"\"\"\n    if n is not None and n < 0:\n        raise ValueError('n must be at least 0')\n\n    iterator = iter(partial(take, n, iter(iterable)), [])\n    if strict:\n        if n is None:\n            raise ValueError('n must not be None when using strict mode.')\n\n        def ret():\n            for chunk in iterator:\n                if len(chunk) != n:\n                    raise ValueError('iterable is not divisible by n.')\n                yield chunk\n\n        return ret()\n    else:\n        return iterator",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 78.7566,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 3700,
+        "end": 3726,
+        "symbol": "ichunked",
+        "source": "def ichunked(iterable, n):\n    \"\"\"Break *iterable* into sub-iterables with *n* elements each.\n    :func:`ichunked` is like :func:`chunked`, but it yields iterables\n    instead of lists.\n\n    If the sub-iterables are read in order, the elements of *iterable*\n    won't be stored in memory.\n    If they are read out of order, :func:`itertools.tee` is used to cache\n    elements as necessary.\n\n    >>> from itertools import count\n    >>> all_chunks = ichunked(count(), 4)\n    >>> c_1, c_2, c_3 = next(all_chunks), next(all_chunks), next(all_chunks)\n    >>> list(c_2)  # c_1's elements have been cached; c_3's haven't been\n    [4, 5, 6, 7]\n    >>> list(c_1)\n    [0, 1, 2, 3]\n    >>> list(c_3)\n    [8, 9, 10, 11]\n\n    \"\"\"\n    iterator = iter(iterable)\n    for first in iterator:\n        rest = islice(iterator, n - 1)\n        cache, cacher = tee(rest)\n        yield chain([first], rest, cache)\n        consume(cacher)",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 45.547,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "tests/test_bugtrace_reproduction.py",
+        "start": 13,
+        "end": 17,
+        "symbol": "test_negative_preserves_input",
+        "source": "def test_negative_preserves_input():\n    source = iter([10, 20])\n    with pytest.raises(ValueError, match=\"n must be at least 0\"):\n        next(ichunked(source, -1))\n    assert list(source) == [10, 20]",
+        "imports": [
+          "import pytest",
+          "from more_itertools import ichunked"
+        ],
+        "is_test": true,
+        "score": 59.3901,
+        "method": "BM25, related test",
+        "reason": "Matched issue tokens and BM25, related test",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 4211,
+        "end": 4248,
+        "symbol": "windowed_complete",
+        "source": "def windowed_complete(iterable, n):\n    \"\"\"\n    Yield ``(beginning, middle, end)`` tuples, where:\n\n    * Each ``middle`` has *n* items from *iterable*\n    * Each ``beginning`` has the items before the ones in ``middle``\n    * Each ``end`` has the items after the ones in ``middle``\n\n    >>> iterable = range(7)\n    >>> n = 3\n    >>> for beginning, middle, end in windowed_complete(iterable, n):\n    ...     print(beginning, middle, end)\n    () (0, 1, 2) (3, 4, 5, 6)\n    (0,) (1, 2, 3) (4, 5, 6)\n    (0, 1) (2, 3, 4) (5, 6)\n    (0, 1, 2) (3, 4, 5) (6,)\n    (0, 1, 2, 3) (4, 5, 6) ()\n\n    Note that *n* must be at least 0 and most equal to the length of\n    *iterable*.\n\n    This function will exhaust the iterable and may require significant\n    storage.\n    \"\"\"\n    if n < 0:\n        raise ValueError('n must be >= 0')\n\n    seq = tuple(iterable)\n    size = len(seq)\n\n    if n > size:\n        raise ValueError('n must be <= len(seq)')\n\n    for i in range(size - n + 1):\n        beginning = seq[:i]\n        middle = seq[i : i + n]\n        end = seq[i + n :]\n        yield beginning, middle, end",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 52.7388,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 5413,
+        "end": 5442,
+        "symbol": "extract",
+        "source": "def extract(iterable, indices, *, monotonic=False):\n    \"\"\"Yield values at the specified indices.\n\n    Example:\n\n        >>> data = 'abcdefghijklmnopqrstuvwxyz'\n        >>> list(extract(data, [7, 4, 11, 11, 14]))\n        ['h', 'e', 'l', 'l', 'o']\n\n    The *iterable* is consumed lazily and can be infinite.\n\n    When *monotonic* is false, the *indices* are consumed immediately\n    and must be finite. When *monotonic* is true, *indices* are consumed\n    lazily and can be infinite but must be non-decreasing.\n\n    Raises ``IndexError`` if an index lies beyond the iterable.\n    Raises ``ValueError`` for a negative index or for a decreasing\n    index when *monotonic* is true.\n    \"\"\"\n\n    iterator = iter(iterable)\n    indices = iter(indices)\n\n    if monotonic:\n        return _extract_monotonic(iterator, indices)\n\n    index_and_position = sorted(zip(indices, count()))\n    if index_and_position and index_and_position[0][0] < 0:\n        raise ValueError('Indices must be non-negative')\n    return _extract_buffered(iterator, index_and_position)",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 52.1364,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 2719,
+        "end": 2827,
+        "symbol": "_islice_helper",
+        "source": "def _islice_helper(it, s):\n    start = s.start\n    stop = s.stop\n    if s.step == 0:\n        raise ValueError('step argument must be a non-zero integer or None.')\n    step = s.step or 1\n\n    if step > 0:\n        start = 0 if (start is None) else start\n\n        if start < 0:\n            # Consume all but the last -start items\n            counter = count(1)\n            wrapper = compress(it, counter)\n            cache = deque(wrapper, maxlen=-start)\n            len_iter = next(counter) - 1\n\n            # Adjust start to be positive\n            i = max(len_iter + start, 0)\n\n            # Adjust stop to be positive\n            if stop is None:\n                j = len_iter\n            elif stop >= 0:\n                j = min(stop, len_iter)\n            else:\n                j = max(len_iter + stop, 0)\n\n            # Slice the cache\n            n = j - i\n            if n <= 0:\n                return\n\n            for index in range(n):\n                if index % step == 0:\n                    # pop and yield the item.\n                    # We don't want to use an intermediate variable\n                    # it would extend the lifetime of the current item\n                    yield cache.popleft()\n                else:\n                    # just pop and discard the item\n                    cache.popleft()\n        elif (stop is not None) and (stop < 0):\n            # Advance to the start position\n            next(islice(it, start, start), None)\n\n            # When stop is negative, we have to carry -stop items while\n            # iterating\n            cache = deque(islice(it, -stop), maxlen=-stop)\n\n            for index, item in enumerate(it):\n                if index % step == 0:\n                    # pop and yield the item.\n                    # We don't want to use an intermediate variable\n                    # it would extend the lifetime of the current item\n                    yield cache.popleft()\n                else:\n                    # just pop and discard the item\n                    cache.popleft()\n                cache.append(item)\n        else:\n            # When both start and stop are positive we have the normal case\n            yield from islice(it, start, stop, step)\n    else:\n        start = -1 if (start is None) else start\n\n        if (stop is not None) and (stop < 0):\n            # Consume all but the last items\n            n = -stop - 1\n            counter = count(1)\n            wrapper = compress(it, counter)\n            cache = deque(wrapper, maxlen=n)\n            len_iter = next(counter) - 1\n\n            # If start and stop are both negative they are comparable and\n            # we can just slice. Otherwise we can adjust start to be negative\n            # and then slice.\n            if start < 0:\n                i, j = start, stop\n            else:\n                i, j = min(start - len_iter, -1), None\n\n            yield from list(cache)[i:j:step]\n        else:\n            # Advance to the stop position\n            if stop is not None:\n                m = stop + 1\n                next(islice(it, m, m), None)\n\n            # stop is positive, so if start is negative they are not comparable\n            # and we need the rest of the items.\n            if start < 0:\n                i = start\n                n = None\n            # stop is None and start is positive, so we just need items up to\n            # the start index.\n            elif stop is None:\n                i = None\n                n = start + 1\n            # Both stop and start are positive, so they are comparable.\n            else:\n                i = None\n                n = start - stop\n                if n <= 0:\n                    return\n\n            cache = list(islice(it, n))\n\n            yield from cache[i::step]",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 50.5123,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 1529,
+        "end": 1563,
+        "symbol": "sliced",
+        "source": "def sliced(seq, n, strict=False):\n    \"\"\"Yield slices of length *n* from the sequence *seq*.\n\n    >>> list(sliced((1, 2, 3, 4, 5, 6), 3))\n    [(1, 2, 3), (4, 5, 6)]\n\n    By the default, the last yielded slice will have fewer than *n* elements\n    if the length of *seq* is not divisible by *n*:\n\n    >>> list(sliced((1, 2, 3, 4, 5, 6, 7, 8), 3))\n    [(1, 2, 3), (4, 5, 6), (7, 8)]\n\n    If the length of *seq* is not divisible by *n* and *strict* is\n    ``True``, then ``ValueError`` will be raised before the last\n    slice is yielded.\n\n    This function will only work for iterables that support slicing.\n    For non-sliceable iterables, see :func:`chunked`.\n\n    \"\"\"\n    if n < 0:\n        raise ValueError('n must be at least 0')\n\n    iterator = takewhile(len, (seq[i : i + n] for i in count(0, n)))\n    if strict:\n\n        def ret():\n            for _slice in iterator:\n                if len(_slice) != n:\n                    raise ValueError(\"seq is not divisible by n.\")\n                yield _slice\n\n        return ret()\n    else:\n        return iterator",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 49.3204,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/recipes.py",
+        "start": 942,
+        "end": 959,
+        "symbol": "_batched",
+        "source": "def _batched(iterable, n, *, strict=False):  # pragma: no cover\n    \"\"\"Batch data into tuples of length *n*. If the number of items in\n    *iterable* is not divisible by *n*:\n    * The last batch will be shorter if *strict* is ``False``.\n    * :exc:`ValueError` will be raised if *strict* is ``True``.\n\n    >>> list(batched('ABCDEFG', 3))\n    [('A', 'B', 'C'), ('D', 'E', 'F'), ('G',)]\n\n    On Python 3.13 and above, this is an alias for :func:`itertools.batched`.\n    \"\"\"\n    if n < 1:\n        raise ValueError('n must be at least one')\n    iterator = iter(iterable)\n    while batch := tuple(islice(iterator, n)):\n        if strict and len(batch) != n:\n            raise ValueError('batched(): incomplete batch')\n        yield batch",
+        "imports": [
+          "import random",
+          "from bisect import bisect_left, insort",
+          "from collections import deque",
+          "from contextlib import suppress",
+          "from dataclasses import dataclass",
+          "from functools import lru_cache, reduce",
+          "from heapq import heappush, heappushpop",
+          "from itertools import accumulate, chain, combinations, compress, count, cycle, filterfalse, groupby, islice, pairwise as itertools_pairwise, product, repeat, starmap, takewhile, tee, zip_longest",
+          "from math import prod, comb, isqrt, gcd",
+          "from operator import mul, getitem, index as _index, is_, itemgetter, truediv",
+          "from random import randrange, sample, choice, shuffle",
+          "from sys import hexversion",
+          "from heapq import heappush_max, heappushpop_max",
+          "from math import sumprod as _sumprod",
+          "from itertools import batched as itertools_batched"
+        ],
+        "is_test": false,
+        "score": 49.1672,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 1468,
+        "end": 1526,
+        "symbol": "side_effect",
+        "source": "def side_effect(func, iterable, chunk_size=None, before=None, after=None):\n    \"\"\"Invoke *func* on each item in *iterable* (or on each *chunk_size* group\n    of items) before yielding the item.\n\n    `func` must be a function that takes a single argument. Its return value\n    will be discarded.\n\n    *before* and *after* are optional functions that take no arguments. They\n    will be executed before iteration starts and after it ends, respectively.\n\n    `side_effect` can be used for logging, updating progress bars, or anything\n    that is not functionally \"pure.\"\n\n    Emitting a status message:\n\n        >>> from more_itertools import consume\n        >>> func = lambda item: print('Received {}'.format(item))\n        >>> consume(side_effect(func, range(2)))\n        Received 0\n        Received 1\n\n    Operating on chunks of items:\n\n        >>> pair_sums = []\n        >>> func = lambda chunk: pair_sums.append(sum(chunk))\n        >>> list(side_effect(func, [0, 1, 2, 3, 4, 5], 2))\n        [0, 1, 2, 3, 4, 5]\n        >>> list(pair_sums)\n        [1, 5, 9]\n\n    Writing to a file-like object:\n\n        >>> from io import StringIO\n        >>> from more_itertools import consume\n        >>> f = StringIO()\n        >>> func = lambda x: print(x, file=f)\n        >>> before = lambda: print('HEADER', file=f)\n        >>> after = f.close\n        >>> it = ['a', 'b', 'c']\n        >>> consume(side_effect(func, it, before=before, after=after))\n        >>> f.closed\n        True\n\n    \"\"\"\n    try:\n        if before is not None:\n            before()\n\n        if chunk_size is None:\n            for item in iterable:\n                func(item)\n                yield item\n        else:\n            for chunk in chunked(iterable, chunk_size):\n                func(chunk)\n                yield from chunk\n    finally:\n        if after is not None:\n            after()",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 49.1532,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 1779,
+        "end": 1821,
+        "symbol": "padded",
+        "source": "def padded(iterable, fillvalue=None, n=None, next_multiple=False):\n    \"\"\"Yield the elements from *iterable*, followed by *fillvalue*, such that\n    at least *n* items are emitted.\n\n        >>> list(padded([1, 2, 3], '?', 5))\n        [1, 2, 3, '?', '?']\n\n    If *next_multiple* is ``True``, *fillvalue* will be emitted until the\n    number of items emitted is a multiple of *n*:\n\n        >>> list(padded([1, 2, 3, 4], n=3, next_multiple=True))\n        [1, 2, 3, 4, None, None]\n\n    If *n* is ``None``, *fillvalue* will be emitted indefinitely.\n\n    To create an *iterable* of exactly size *n*, you can truncate with\n    :func:`islice`.\n\n        >>> list(islice(padded([1, 2, 3], '?'), 5))\n        [1, 2, 3, '?', '?']\n        >>> list(islice(padded([1, 2, 3, 4, 5, 6, 7, 8], '?'), 5))\n        [1, 2, 3, 4, 5]\n\n    \"\"\"\n    iterator = iter(iterable)\n    iterator_with_repeat = chain(iterator, repeat(fillvalue))\n\n    if n is None:\n        return iterator_with_repeat\n    elif n < 1:\n        raise ValueError('n must be at least 1')\n    elif next_multiple:\n\n        def slice_generator():\n            for first in iterator:\n                yield (first,)\n                yield islice(iterator_with_repeat, n - 1)\n\n        # While elements exist produce slices of size n\n        return chain.from_iterable(slice_generator())\n    else:\n        # Ensure the first batch is at least size n then iterate\n        return chain(islice(iterator_with_repeat, n), iterator)",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 48.5775,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "title": "Chunked should handle zero and negative chunk sizes correctly",
+        "explanation": "The `chunked` function should yield nothing and leave the iterator unconsumed for a nonempty iterator and `n=0`. A negative `n` should raise a `ValueError` with the message 'n must be at least 0' before reading input.",
+        "evidence": [
+          {
+            "path": "more_itertools/more.py",
+            "start": 215,
+            "end": 250
+          }
+        ],
+        "missing_evidence": "No missing evidence found.",
+        "alternatives": [
+          "The `chunked` function should handle zero and negative chunk sizes correctly."
+        ],
+        "verification_test": "Write a test that checks the behavior of `chunked` for `n=0` and a negative `n`."
+      }
+    ],
+    "model_calls": [
+      {
+        "stage": "Diagnosis",
+        "status": "responded",
+        "input_tokens": 2037,
+        "output_tokens": 1024,
+        "context": 4096,
+        "max_tokens": 1024,
+        "done_reason": "length",
+        "duration": 146.93799999999464,
+        "validation_error": "Output was truncated at the token limit"
+      },
+      {
+        "stage": "Diagnosis",
+        "status": "responded",
+        "input_tokens": 2082,
+        "output_tokens": 291,
+        "context": 5632,
+        "max_tokens": 2048,
+        "done_reason": "stop",
+        "duration": 83.81200000000536
+      },
+      {
+        "stage": "Proposal",
+        "status": "responded",
+        "input_tokens": 2274,
+        "output_tokens": 402,
+        "context": 4096,
+        "max_tokens": 1024,
+        "done_reason": "stop",
+        "duration": 100.68799999999464
+      },
+      {
+        "stage": "Diagnosis",
+        "status": "responded",
+        "input_tokens": 1743,
+        "output_tokens": 1024,
+        "context": 4096,
+        "max_tokens": 1024,
+        "done_reason": "length",
+        "duration": 118.76600000000326,
+        "validation_error": "Output was truncated at the token limit"
+      },
+      {
+        "stage": "Diagnosis",
+        "status": "responded",
+        "input_tokens": 1788,
+        "output_tokens": 203,
+        "context": 5632,
+        "max_tokens": 2048,
+        "done_reason": "stop",
+        "duration": 63.48399999999674
+      },
+      {
+        "stage": "Proposal",
+        "status": "responded",
+        "input_tokens": 1905,
+        "output_tokens": 313,
+        "context": 4096,
+        "max_tokens": 1024,
+        "done_reason": "stop",
+        "duration": 80.79700000000594
+      }
+    ],
+    "cached_upstream_commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+    "reproduction": {
+      "path": "tests/test_bugtrace_reproduction.py",
+      "sha256": "f791e5341aaefb1bd1624579072ee4a3a00bb5b09d2fad39689f38b160bb9847",
+      "origin": "BugTrace supplied reproducer; not upstream tracked content"
+    },
+    "commit": "synthetic:67160dee60beb3cc3b0e549799f7dc9611140970b02965929dccba2c7681430a",
+    "baseline": {
+      "exit_code": 1,
+      "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-iosn3qi_\nconfigfile: pyproject.toml\ncollected 2 items\n\ntests/test_bugtrace_reproduction.py FF                                   [100%]\n\n=================================== FAILURES ===================================\n__________________________ test_zero_preserves_input ___________________________\n\n    def test_zero_preserves_input():\n        source = iter([10, 20, 30])\n        sentinel = object()\n>       assert next(ichunked(source, 0), sentinel) is sentinel\n\ntests/test_bugtrace_reproduction.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\niterable = <list_iterator object at 0x7cbaba334d60>, n = 0\n\n    def ichunked(iterable, n):\n        \"\"\"Break *iterable* into sub-iterables with *n* elements each.\n        :func:`ichunked` is like :func:`chunked`, but it yields iterables\n        instead of lists.\n    \n        If the sub-iterables are read in order, the elements of *iterable*\n        won't be stored in memory.\n        If they are read out of order, :func:`itertools.tee` is used to cache\n        elements as necessary.\n    \n        >>> from itertools import count\n        >>> all_chunks = ichunked(count(), 4)\n        >>> c_1, c_2, c_3 = next(all_chunks), next(all_chunks), next(all_chunks)\n        >>> list(c_2)  # c_1's elements have been cached; c_3's haven't been\n        [4, 5, 6, 7]\n        >>> list(c_1)\n        [0, 1, 2, 3]\n        >>> list(c_3)\n        [8, 9, 10, 11]\n    \n        \"\"\"\n        iterator = iter(iterable)\n        for first in iterator:\n>           rest = islice(iterator, n - 1)\nE           ValueError: Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.\n\nmore_itertools/more.py:3723: ValueError\n________________________ test_negative_preserves_input _________________________\n\n    def test_negative_preserves_input():\n        source = iter([10, 20])\n        with pytest.raises(ValueError, match=\"n must be at least 0\"):\n>           next(ichunked(source, -1))\n\ntests/test_bugtrace_reproduction.py:16: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\niterable = <list_iterator object at 0x7cbaba179240>, n = -1\n\n    def ichunked(iterable, n):\n        \"\"\"Break *iterable* into sub-iterables with *n* elements each.\n        :func:`ichunked` is like :func:`chunked`, but it yields iterables\n        instead of lists.\n    \n        If the sub-iterables are read in order, the elements of *iterable*\n        won't be stored in memory.\n        If they are read out of order, :func:`itertools.tee` is used to cache\n        elements as necessary.\n    \n        >>> from itertools import count\n        >>> all_chunks = ichunked(count(), 4)\n        >>> c_1, c_2, c_3 = next(all_chunks), next(all_chunks), next(all_chunks)\n        >>> list(c_2)  # c_1's elements have been cached; c_3's haven't been\n        [4, 5, 6, 7]\n        >>> list(c_1)\n        [0, 1, 2, 3]\n        >>> list(c_3)\n        [8, 9, 10, 11]\n    \n        \"\"\"\n        iterator = iter(iterable)\n        for first in iterator:\n>           rest = islice(iterator, n - 1)\nE           ValueError: Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.\n\nmore_itertools/more.py:3723: ValueError\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_negative_preserves_input():\n        source = iter([10, 20])\n>       with pytest.raises(ValueError, match=\"n must be at least 0\"):\nE       AssertionError: Regex pattern did not match.\nE        Regex: 'n must be at least 0'\nE        Input: 'Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.'\n\ntests/test_bugtrace_reproduction.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_zero_preserves_input - Value...\nFAILED tests/test_bugtrace_reproduction.py::test_negative_preserves_input - A...\n============================== 2 failed in 0.19s ===============================\nBUGTRACE_REPORT={\"collected\": 2, \"passed\": 0, \"failed\": 2, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_zero_preserves_input\", \"tests/test_bugtrace_reproduction.py::test_negative_preserves_input\"]}\n",
+      "duration": 1.764999999999418,
+      "valid": true,
+      "report": {
+        "collected": 2,
+        "passed": 0,
+        "failed": 2,
+        "skipped": 0,
+        "errors": 0,
+        "nodeids": [
+          "tests/test_bugtrace_reproduction.py::test_zero_preserves_input",
+          "tests/test_bugtrace_reproduction.py::test_negative_preserves_input"
+        ]
+      },
+      "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+      "image": "bugtrace-runner:local",
+      "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+    },
+    "model_failure_context": {
+      "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+      "nodeids": [
+        "tests/test_bugtrace_reproduction.py::test_zero_preserves_input",
+        "tests/test_bugtrace_reproduction.py::test_negative_preserves_input"
+      ],
+      "log": "      [0, 1, 2, 3]\n        >>> list(c_3)\n        [8, 9, 10, 11]\n    \n        \"\"\"\n        iterator = iter(iterable)\n        for first in iterator:\n>           rest = islice(iterator, n - 1)\nE           ValueError: Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.\n\nmore_itertools/more.py:3723: ValueError\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_negative_preserves_input():\n        source = iter([10, 20])\n>       with pytest.raises(ValueError, match=\"n must be at least 0\"):\nE       AssertionError: Regex pattern did not match.\nE        Regex: 'n must be at least 0'\nE        Input: 'Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.'\n\ntests/test_bugtrace_reproduction.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_zero_preserves_input - Value...\nFAILED tests/test_bugtrace_reproduction.py::test_negative_preserves_input - A...\n============================== 2 failed in 0.19s ==============================="
+    },
+    "regression_baseline": {
+      "exit_code": 0,
+      "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-dcsgdw7h\nconfigfile: pyproject.toml\ncollected 7 items\n\ntests/test_more.py .......                                               [100%]\n\n============================== 7 passed in 0.26s ===============================\nBUGTRACE_REPORT={\"collected\": 7, \"passed\": 7, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::IchunkedTests::test_even\", \"tests/test_more.py::IchunkedTests::test_laziness\", \"tests/test_more.py::IchunkedTests::test_memory_in_order\", \"tests/test_more.py::IchunkedTests::test_negative\", \"tests/test_more.py::IchunkedTests::test_odd\", \"tests/test_more.py::IchunkedTests::test_out_of_order\", \"tests/test_more.py::IchunkedTests::test_zero\"]}\n",
+      "duration": 1.2189999999973224,
+      "valid": true,
+      "report": {
+        "collected": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "nodeids": [
+          "tests/test_more.py::IchunkedTests::test_even",
+          "tests/test_more.py::IchunkedTests::test_laziness",
+          "tests/test_more.py::IchunkedTests::test_memory_in_order",
+          "tests/test_more.py::IchunkedTests::test_negative",
+          "tests/test_more.py::IchunkedTests::test_odd",
+          "tests/test_more.py::IchunkedTests::test_out_of_order",
+          "tests/test_more.py::IchunkedTests::test_zero"
+        ]
+      },
+      "command": "python -m pytest tests/test_more.py::IchunkedTests",
+      "image": "bugtrace-runner:local",
+      "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+    },
+    "index_warnings": [],
+    "tree": [
+      "docs/conf.py",
+      "more_itertools/__init__.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "tests/test_bugtrace_reproduction.py",
+      "tests/test_recipes.py"
+    ],
+    "minimal_context": [
+      {
+        "path": "docs/conf.py",
+        "start": 1,
+        "end": 286,
+        "symbol": "<module>",
+        "source": "#\n# more-itertools documentation build configuration file, created by\n# sphinx-quickstart on Mon Jun 25 20:42:39 2012.\n#\n# This file is execfile()d with the current directory set to its containing dir.\n#\n# Note that not all possible configuration values are present in this\n# autogenerated file.\n#\n# All configuration values have a default; values that are commented out\n# serve to show the default.\n\nimport sys\nimport os\n\n\n# If extensions (or modules to document with autodoc) are in another directory,\n# add these directories to sys.path here. If the directory is relative to the\n# documentation root, use os.path.abspath to make it absolute, like shown here.\nsys.path.insert(0, os.path.abspath('..'))\n\nimport more_itertools\n\n# -- Preprocess README.rst -----------------------------------------------------\n# We include README.rst from the root directory. It has absolute links\n# to readthedocs.io for display on github.com, but those links can be\n# relative when being built for Sphinx.\n\nwith open('../README.rst') as source:\n    readme_file = source.readlines()\n\nbuild_dir = '_build'\nos.makedirs(build_dir, exist_ok=True)\n\nrtd_path = 'https://more-itertools.readthedocs.io/en/stable/'\ntable_width = 200\nin_table = False\nwith open(os.path.join('.', build_dir, 'README.pprst'), 'w') as target:\n    for line in readme_file:\n        old_len = len(line)\n        if line.startswith('|') and line.endswith('|\\n'):  # Inside table\n            line = line.replace(rtd_path, '').rstrip(' |\\n')\n            spaces = ' ' * (table_width - len(line) - 1)\n            line = f'{line}{spaces}|\\n'\n\n        target.write(line)\n\n# -- General configuration -----------------------------------------------------\n\n# If your documentation needs a minimal Sphinx version, state it here.\n# needs_sphinx = '1.0'\n\n# Add any Sphinx extension module names here, as strings. They can be extensions\n# coming with Sphinx (named 'sphinx.ext.*') or your custom ones.\nextensions = ['sphinx.ext.autodoc', 'sphinx.ext.viewcode']\n\n# Add any paths that contain templates here, relative to this directory.\ntemplates_path = ['_templates']\n\n# The suffix of source filenames.\nsource_suffix = '.rst'\n\n# The encoding of source files.\n# source_encoding = 'utf-8-sig'\n\n# The master toctree document.\nmaster_doc = 'toctree'\n\n# General information about the project.\nproject = 'more-itertools'\ncopyright = '2012, Erik Rose'\n\n# The version info for the project you're documenting, acts as replacement for\n# |version| and |release|, also used in various other places throughout the\n# built documents.\n#\n# The short X.Y version.\nversion = more_itertools.__version__\n# The full version, including alpha/beta/rc tags.\nrelease = version\n\n# The language for content autogenerated by Sphinx. Refer to documentation\n# for a list of supported languages.\n# language = None\n\n# There are two options for replacing |today|: either, you set today to some\n# non-false value, then it is used:\n# today = ''\n# Else, today_fmt is used as the format for a strftime call.\n# today_fmt = '%B %d, %Y'\n\n# List of patterns, relative to source directory, that match files and\n# directories to ignore when looking for source files.\nexclude_patterns = [build_dir]\n\n# The reST default role (used for this markup: `text`) to use for all documents.\n# default_role = None\n\n# If true, '()' will be appended to :func: etc. cross-reference text.\n# add_function_parentheses = True\n\n# If true, the current module name will be prepended to all description\n# unit titles (such as .. function::).\n# add_module_names = True\n\n# If true, sectionauthor and moduleauthor directives will be shown in the\n# output. They are ignored by default.\n# show_authors = False\n\n# The name of the Pygments (syntax highlighting) style to use.\npygments_style = 'sphinx'\n\n# Pygments syntax highlighting theme when browser or user has chosen dark mode.\n# Setting is specific to furo HTML theme.\npygments_dark_style = \"monokai\"\n\n# A list of ignored prefixes for module index sorting.\n# modindex_common_prefix = []\n\n\n# -- Options for HTML output ---------------------------------------------------\n\n# The theme to use for HTML and HTML Help pages.  See the documentation for\n# a list of builtin themes.\nhtml_theme = 'furo'\n\n# Theme options are theme-specific and customize the look and feel of a theme\n# further.  For a list of options available for each theme, see the\n# documentation.\n# html_theme_options = {}\n\n# The name for this set of Sphinx documents.  If None, it defaults to\n# \"<project> v<release> documentation\".\n# html_title = None\n\n# A shorter title for the navigation bar.  Default is the same as html_title.\n# html_short_title = None\n\n# The name of an image file (relative to this directory) to place at the top\n# of the sidebar.\n# html_logo = None\n\n# The name of an image file (within the static path) to use as favicon of the\n# docs.  This file should be a Windows icon file (.ico) being 16x16 or 32x32\n# pixels large.\n# html_favicon = None\n\n# Add any paths that contain custom static files (such as style sheets) here,\n# relative to this directory. They are copied after the builtin static files,\n# so a file named \"default.css\" will overwrite the builtin \"default.css\".\nhtml_static_path = ['_static']\n\nhtml_css_files = [\"_static/theme_overrides.css\"]\n\n# If not '', a 'Last updated on:' timestamp is inserted at every page bottom,\n# using the given strftime format.\n# html_last_updated_fmt = '%b %d, %Y'\n\n# If true, SmartyPants will be used to convert quotes and dashes to\n# typographically correct entities.\n# html_use_smartypants = True\n\n# Custom sidebar templates, maps document names to template names.\n# html_sidebars = {}\n\n# Additional templates that should be rendered to pages, maps page names to\n# template names.\n# html_additional_pages = {}\n\n# If false, no module index is generated.\n# html_domain_indices = True\n\n# If false, no index is generated.\n# html_use_index = True\n\n# If true, the index is split into individual pages for each letter.\n# html_split_index = False\n\n# If true, links to the reST sources are added to the pages.\n# html_show_sourcelink = True\n\n# If true, \"Created using Sphinx\" is shown in the HTML footer. Default is True.\n# html_show_sphinx = True\n\n# If true, \"(C) Copyright ...\" is shown in the HTML footer. Default is True.\n# html_show_copyright = True\n\n# If true, an OpenSearch description file will be output, and all pages will\n# contain a <link> tag referring to it.  The value of this option must be the\n# base URL from which the finished HTML is served.\n# html_use_opensearch = ''\n\n# This is the file name suffix for HTML files (e.g. \".xhtml\").\n# html_file_suffix = None\n\n# Output file base name for HTML help builder.\nhtmlhelp_basename = 'more-itertoolsdoc'\n\n\n# -- Options for LaTeX output --------------------------------------------------\n\nlatex_elements = {\n    # The paper size ('letterpaper' or 'a4paper').\n    #'papersize': 'letterpaper',\n    # The font size ('10pt', '11pt' or '12pt').\n    #'pointsize': '10pt',\n    # Additional stuff for the LaTeX preamble.\n    #'preamble': '',\n}\n\n# Grouping the document tree into LaTeX files. List of tuples\n# (source start file, target name, title, author, documentclass [howto/manual]).\nlatex_documents = [\n    (\n        'index',\n        'more-itertools.tex',\n        'more-itertools Documentation',\n        'Erik Rose',\n        'manual',\n    ),\n]\n\n# The name of an image file (relative to this directory) to place at the top of\n# the title page.\n# latex_logo = None\n\n# For \"manual\" documents, if this is true, then toplevel headings are parts,\n# not chapters.\n# latex_use_parts = False\n\n# If true, show page references after internal links.\n# latex_show_pagerefs = False\n\n# If true, show URL addresses after external links.\n# latex_show_urls = False\n\n# Documents to append as an appendix to all manuals.\n# latex_appendices = []\n\n# If false, no module index is generated.\n# latex_domain_indices = True\n\n\n# -- Options for manual page output --------------------------------------------\n\n# One entry per manual page. List of tuples\n# (source start file, name, description, authors, manual section).\nman_pages = [\n    (\n        'index',\n        'more-itertools',\n        'more-itertools Documentation',\n        ['Erik Rose'],\n        1,\n    )\n]\n\n# If true, show URL addresses after external links.\n# man_show_urls = False\n\n\n# -- Options for Texinfo output ------------------------------------------------\n\n# Grouping the document tree into Texinfo files. List of tuples\n# (source start file, target name, title, author,\n#  dir menu entry, description, category)\ntexinfo_documents = [\n    (\n        'index',\n        'more-itertools',\n        'more-itertools Documentation',\n        'Erik Rose',\n        'more-itertools',\n        'One line description of project.',\n        'Miscellaneous',\n    ),\n]\n\n# Documents to append as an appendix to all manuals.\n# texinfo_appendices = []\n\n# If false, no module index is generated.\n# texinfo_domain_indices = True\n\n# How to display URL addresses: 'footnote', 'no', or 'inline'.\n# texinfo_show_urls = 'footnote'",
+        "imports": [
+          "import sys",
+          "import os",
+          "import more_itertools"
+        ],
+        "is_test": false
+      }
+    ],
+    "attempts": [
+      {
+        "number": 1,
+        "patch": "--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -234,6 +234,9 @@\n     if n is not None and n < 0:\n         raise ValueError('n must be at least 0')\n \n+    if n is None:\n+        raise ValueError('n must not be None when using strict mode.')\n+\n     iterator = iter(partial(take, n, iter(iterable)), [])\n     if strict:\n         if n is None:\n",
+        "outcome": "failing_test_remains"
+      },
+      {
+        "number": 2,
+        "patch": "--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -234,6 +234,9 @@\n     if n is not None and n < 0:\n         raise ValueError('n must be at least 0')\n \n+    if n is None:\n+        raise ValueError('n must not be None when using strict mode.')\n+\n     iterator = iter(partial(take, n, iter(iterable)), [])\n     if strict:\n         if n is None:\n",
+        "outcome": "failing_test_remains"
+      }
+    ],
+    "retry_count": 1,
+    "model_usage_recorded": true,
+    "patch": "--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -234,6 +234,9 @@\n     if n is not None and n < 0:\n         raise ValueError('n must be at least 0')\n \n+    if n is None:\n+        raise ValueError('n must not be None when using strict mode.')\n+\n     iterator = iter(partial(take, n, iter(iterable)), [])\n     if strict:\n         if n is None:\n",
+    "edits": [
+      {
+        "path": "more_itertools/more.py",
+        "old": "    if n is not None and n < 0:\n        raise ValueError('n must be at least 0')",
+        "new": "    if n is not None and n < 0:\n        raise ValueError('n must be at least 0')\n\n    if n is None:\n        raise ValueError('n must not be None when using strict mode.')"
+      }
+    ],
+    "verification": {
+      "exit_code": 1,
+      "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-23_wmti4\nconfigfile: pyproject.toml\ncollected 2 items\n\ntests/test_bugtrace_reproduction.py FF                                   [100%]\n\n=================================== FAILURES ===================================\n__________________________ test_zero_preserves_input ___________________________\n\n    def test_zero_preserves_input():\n        source = iter([10, 20, 30])\n        sentinel = object()\n>       assert next(ichunked(source, 0), sentinel) is sentinel\n\ntests/test_bugtrace_reproduction.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\niterable = <list_iterator object at 0x73430e39cb50>, n = 0\n\n    def ichunked(iterable, n):\n        \"\"\"Break *iterable* into sub-iterables with *n* elements each.\n        :func:`ichunked` is like :func:`chunked`, but it yields iterables\n        instead of lists.\n    \n        If the sub-iterables are read in order, the elements of *iterable*\n        won't be stored in memory.\n        If they are read out of order, :func:`itertools.tee` is used to cache\n        elements as necessary.\n    \n        >>> from itertools import count\n        >>> all_chunks = ichunked(count(), 4)\n        >>> c_1, c_2, c_3 = next(all_chunks), next(all_chunks), next(all_chunks)\n        >>> list(c_2)  # c_1's elements have been cached; c_3's haven't been\n        [4, 5, 6, 7]\n        >>> list(c_1)\n        [0, 1, 2, 3]\n        >>> list(c_3)\n        [8, 9, 10, 11]\n    \n        \"\"\"\n        iterator = iter(iterable)\n        for first in iterator:\n>           rest = islice(iterator, n - 1)\nE           ValueError: Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.\n\nmore_itertools/more.py:3726: ValueError\n________________________ test_negative_preserves_input _________________________\n\n    def test_negative_preserves_input():\n        source = iter([10, 20])\n        with pytest.raises(ValueError, match=\"n must be at least 0\"):\n>           next(ichunked(source, -1))\n\ntests/test_bugtrace_reproduction.py:16: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\niterable = <list_iterator object at 0x73430e1e1240>, n = -1\n\n    def ichunked(iterable, n):\n        \"\"\"Break *iterable* into sub-iterables with *n* elements each.\n        :func:`ichunked` is like :func:`chunked`, but it yields iterables\n        instead of lists.\n    \n        If the sub-iterables are read in order, the elements of *iterable*\n        won't be stored in memory.\n        If they are read out of order, :func:`itertools.tee` is used to cache\n        elements as necessary.\n    \n        >>> from itertools import count\n        >>> all_chunks = ichunked(count(), 4)\n        >>> c_1, c_2, c_3 = next(all_chunks), next(all_chunks), next(all_chunks)\n        >>> list(c_2)  # c_1's elements have been cached; c_3's haven't been\n        [4, 5, 6, 7]\n        >>> list(c_1)\n        [0, 1, 2, 3]\n        >>> list(c_3)\n        [8, 9, 10, 11]\n    \n        \"\"\"\n        iterator = iter(iterable)\n        for first in iterator:\n>           rest = islice(iterator, n - 1)\nE           ValueError: Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.\n\nmore_itertools/more.py:3726: ValueError\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_negative_preserves_input():\n        source = iter([10, 20])\n>       with pytest.raises(ValueError, match=\"n must be at least 0\"):\nE       AssertionError: Regex pattern did not match.\nE        Regex: 'n must be at least 0'\nE        Input: 'Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.'\n\ntests/test_bugtrace_reproduction.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_zero_preserves_input - Value...\nFAILED tests/test_bugtrace_reproduction.py::test_negative_preserves_input - A...\n============================== 2 failed in 0.42s ===============================\nBUGTRACE_REPORT={\"collected\": 2, \"passed\": 0, \"failed\": 2, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_zero_preserves_input\", \"tests/test_bugtrace_reproduction.py::test_negative_preserves_input\"]}\n",
+      "duration": 1.8910000000032596,
+      "valid": true,
+      "report": {
+        "collected": 2,
+        "passed": 0,
+        "failed": 2,
+        "skipped": 0,
+        "errors": 0,
+        "nodeids": [
+          "tests/test_bugtrace_reproduction.py::test_zero_preserves_input",
+          "tests/test_bugtrace_reproduction.py::test_negative_preserves_input"
+        ]
+      },
+      "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+      "image": "bugtrace-runner:local",
+      "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+    },
+    "category": "RETRY_BUDGET_EXHAUSTED",
+    "message": "Candidate did not repair the failing test within the attempt budget",
+    "duration": 607.6560000000027,
+    "finished_at": "2026-12-04T08:03:20.682187+00:00"
+  },
+  "events": [
+    {
+      "timestamp": "2026-12-04T07:53:13.045865+00:00",
+      "stage": "prepare_repository",
+      "status": "running",
+      "id": 1
+    },
+    {
+      "timestamp": "2026-12-04T07:53:13.522791+00:00",
+      "stage": "prepare_repository",
+      "status": "complete",
+      "duration": 0.46799999999348074,
+      "id": 2
+    },
+    {
+      "timestamp": "2026-12-04T07:53:13.530744+00:00",
+      "stage": "reproduce_failure",
+      "status": "running",
+      "id": 3
+    },
+    {
+      "timestamp": "2026-12-04T07:53:15.637934+00:00",
+      "stage": "reproduce_failure",
+      "status": "complete",
+      "duration": 2.1089999999967404,
+      "id": 4
+    },
+    {
+      "timestamp": "2026-12-04T07:53:15.637934+00:00",
+      "stage": "baseline_regression_tests",
+      "status": "running",
+      "id": 5
+    },
+    {
+      "timestamp": "2026-12-04T07:53:17.146731+00:00",
+      "stage": "baseline_regression_tests",
+      "status": "complete",
+      "duration": 1.4839999999967404,
+      "id": 6
+    },
+    {
+      "timestamp": "2026-12-04T07:53:17.157134+00:00",
+      "stage": "index_python",
+      "status": "running",
+      "id": 7
+    },
+    {
+      "timestamp": "2026-12-04T07:53:17.315206+00:00",
+      "stage": "index_python",
+      "status": "complete",
+      "duration": 0.15600000000267755,
+      "id": 8
+    },
+    {
+      "timestamp": "2026-12-04T07:53:17.331822+00:00",
+      "stage": "retrieve_evidence",
+      "status": "running",
+      "id": 9
+    },
+    {
+      "timestamp": "2026-12-04T07:53:17.395129+00:00",
+      "stage": "retrieve_evidence",
+      "status": "complete",
+      "duration": 0.046999999991385266,
+      "id": 10
+    },
+    {
+      "timestamp": "2026-12-04T07:53:17.411578+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "running",
+      "id": 11
+    },
+    {
+      "timestamp": "2026-12-04T07:58:48.870075+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "complete",
+      "duration": 331.4689999999973,
+      "id": 12
+    },
+    {
+      "timestamp": "2026-12-04T07:58:49.083225+00:00",
+      "stage": "verify_original_failure",
+      "status": "running",
+      "id": 13
+    },
+    {
+      "timestamp": "2026-12-04T07:58:55.093893+00:00",
+      "stage": "verify_original_failure",
+      "status": "complete",
+      "duration": 6.0,
+      "id": 14
+    },
+    {
+      "timestamp": "2026-12-04T07:58:55.095507+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "running",
+      "id": 15
+    },
+    {
+      "timestamp": "2026-12-04T08:03:18.182446+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "complete",
+      "duration": 263.07799999999406,
+      "id": 16
+    },
+    {
+      "timestamp": "2026-12-04T08:03:18.370280+00:00",
+      "stage": "verify_original_failure",
+      "status": "running",
+      "id": 17
+    },
+    {
+      "timestamp": "2026-12-04T08:03:20.661601+00:00",
+      "stage": "verify_original_failure",
+      "status": "complete",
+      "duration": 2.2810000000026776,
+      "id": 18
+    },
+    {
+      "timestamp": "2026-12-04T08:03:20.690589+00:00",
+      "stage": "finalize",
+      "status": "failed",
+      "category": "RETRY_BUDGET_EXHAUSTED",
+      "duration": 607.6560000000027,
+      "id": 19
+    }
+  ]
+}

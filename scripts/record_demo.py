@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from backend.app.execution import valid_report
 from backend.app.patching import validate_edits, validate_evidence
-from backend.app.schemas import Proposal
+from backend.app.schemas import RecordedProposal
 
 
 def main():
@@ -28,8 +28,16 @@ def main():
         parser.error("The failing test collection changed")
     fixture_path = Path("apps/web/lib/demo-fixture.json")
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
-    proposal = Proposal.model_validate({"hypotheses": run["hypotheses"], "edits": run["edits"]})
-    validate_evidence(proposal, run["retrieval"])
+    proposal = RecordedProposal.model_validate({"hypotheses": run["hypotheses"], "edits": run["edits"]})
+    prompt_spans = next(
+        (
+            call["evidence_spans"]
+            for call in reversed(run.get("model_calls", []))
+            if call.get("stage") == "Proposal" and "evidence_spans" in call
+        ),
+        run["retrieval"],
+    )
+    validate_evidence(proposal, prompt_spans)
     _, diff = validate_edits(Path("examples/seeded-python-bugs"), proposal.edits)
     if diff != run["patch"]:
         parser.error("Recorded patch no longer matches the bundled source")

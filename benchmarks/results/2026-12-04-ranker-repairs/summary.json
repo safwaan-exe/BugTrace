@@ -1,0 +1,293 @@
+{
+  "requested_pairs": 3,
+  "completed_pairs": 3,
+  "comparable_pairs": 3,
+  "verified_fixes": {
+    "bm25": 0,
+    "current": 0
+  },
+  "cases": [
+    {
+      "case": "more-itertools-chunked-even",
+      "comparable": true,
+      "rankers": {
+        "bm25": {
+          "category": "PATCH_VALIDATION_ERROR",
+          "status": "failed",
+          "duration": 229.53100000000268,
+          "patch_attempts": 2,
+          "exit_code": 1,
+          "artifact": "more-itertools-chunked-even/bm25/result.json",
+          "settings": {
+            "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+            "ollama_version": "0.33.3",
+            "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+            "upstream_commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+            "reproducer_sha256": "466abe788db918e7213c3abd8c230db5281c374623e799ab8c8aee38991718a0",
+            "engine_sha256": {
+              "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+              "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+              "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+              "hybrid.py": "048b5d281d073cc3538e00a95027524e470f51a27150a867fc8ab3df97ddcb0a",
+              "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+              "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+              "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+              "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+              "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+              "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+              "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+              "workflow.py": "9a7a01414ee9df7a655c6b353479539d008343474b9f6f9db50a741a8f5ff824",
+              "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+            },
+            "request": {
+              "url": "https://github.com/more-itertools/more-itertools",
+              "ref": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+              "issue": "chunked_even must validate its chunk size. With n=0 it should yield no chunks without consuming the source iterator, including nonempty input. With n<0 it must raise ValueError with message 'n must be at least 0' before consuming input. Positive sizes should retain the existing balancing behavior.",
+              "stack_trace": "",
+              "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+              "regression_command": "python -m pytest tests/test_more.py::ChunkedEvenTests",
+              "model": "qwen2.5-coder:3b",
+              "strategy": "full",
+              "attempts": 2,
+              "context": 4096,
+              "max_tokens": 1024,
+              "timeout": 180
+            }
+          }
+        },
+        "current": {
+          "category": "RETRY_BUDGET_EXHAUSTED",
+          "status": "failed",
+          "duration": 210.78100000000268,
+          "patch_attempts": 2,
+          "exit_code": 1,
+          "artifact": "more-itertools-chunked-even/current/result.json",
+          "settings": {
+            "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+            "ollama_version": "0.33.3",
+            "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+            "upstream_commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+            "reproducer_sha256": "466abe788db918e7213c3abd8c230db5281c374623e799ab8c8aee38991718a0",
+            "engine_sha256": {
+              "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+              "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+              "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+              "hybrid.py": "048b5d281d073cc3538e00a95027524e470f51a27150a867fc8ab3df97ddcb0a",
+              "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+              "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+              "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+              "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+              "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+              "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+              "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+              "workflow.py": "9a7a01414ee9df7a655c6b353479539d008343474b9f6f9db50a741a8f5ff824",
+              "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+            },
+            "request": {
+              "url": "https://github.com/more-itertools/more-itertools",
+              "ref": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+              "issue": "chunked_even must validate its chunk size. With n=0 it should yield no chunks without consuming the source iterator, including nonempty input. With n<0 it must raise ValueError with message 'n must be at least 0' before consuming input. Positive sizes should retain the existing balancing behavior.",
+              "stack_trace": "",
+              "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+              "regression_command": "python -m pytest tests/test_more.py::ChunkedEvenTests",
+              "model": "qwen2.5-coder:3b",
+              "strategy": "full",
+              "attempts": 2,
+              "context": 4096,
+              "max_tokens": 1024,
+              "timeout": 180
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "more-itertools-ichunked",
+      "comparable": true,
+      "rankers": {
+        "current": {
+          "category": "RETRY_BUDGET_EXHAUSTED",
+          "status": "failed",
+          "duration": 607.6560000000027,
+          "patch_attempts": 2,
+          "exit_code": 1,
+          "artifact": "more-itertools-ichunked/current/result.json",
+          "settings": {
+            "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+            "ollama_version": "0.33.3",
+            "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+            "upstream_commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+            "reproducer_sha256": "f791e5341aaefb1bd1624579072ee4a3a00bb5b09d2fad39689f38b160bb9847",
+            "engine_sha256": {
+              "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+              "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+              "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+              "hybrid.py": "048b5d281d073cc3538e00a95027524e470f51a27150a867fc8ab3df97ddcb0a",
+              "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+              "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+              "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+              "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+              "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+              "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+              "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+              "workflow.py": "9a7a01414ee9df7a655c6b353479539d008343474b9f6f9db50a741a8f5ff824",
+              "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+            },
+            "request": {
+              "url": "https://github.com/more-itertools/more-itertools",
+              "ref": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+              "issue": "ichunked should agree with chunked for zero and negative chunk sizes. For a nonempty iterator and n=0, it must yield nothing and leave the iterator unconsumed. A negative n must raise ValueError with message 'n must be at least 0' before reading input. Preserve normal positive-size and n=None behavior.",
+              "stack_trace": "",
+              "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+              "regression_command": "python -m pytest tests/test_more.py::IchunkedTests",
+              "model": "qwen2.5-coder:3b",
+              "strategy": "full",
+              "attempts": 2,
+              "context": 4096,
+              "max_tokens": 1024,
+              "timeout": 180
+            }
+          }
+        },
+        "bm25": {
+          "category": "RETRY_BUDGET_EXHAUSTED",
+          "status": "failed",
+          "duration": 213.29699999999139,
+          "patch_attempts": 2,
+          "exit_code": 1,
+          "artifact": "more-itertools-ichunked/bm25/result.json",
+          "settings": {
+            "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+            "ollama_version": "0.33.3",
+            "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+            "upstream_commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+            "reproducer_sha256": "f791e5341aaefb1bd1624579072ee4a3a00bb5b09d2fad39689f38b160bb9847",
+            "engine_sha256": {
+              "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+              "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+              "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+              "hybrid.py": "048b5d281d073cc3538e00a95027524e470f51a27150a867fc8ab3df97ddcb0a",
+              "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+              "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+              "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+              "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+              "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+              "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+              "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+              "workflow.py": "9a7a01414ee9df7a655c6b353479539d008343474b9f6f9db50a741a8f5ff824",
+              "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+            },
+            "request": {
+              "url": "https://github.com/more-itertools/more-itertools",
+              "ref": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+              "issue": "ichunked should agree with chunked for zero and negative chunk sizes. For a nonempty iterator and n=0, it must yield nothing and leave the iterator unconsumed. A negative n must raise ValueError with message 'n must be at least 0' before reading input. Preserve normal positive-size and n=None behavior.",
+              "stack_trace": "",
+              "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+              "regression_command": "python -m pytest tests/test_more.py::IchunkedTests",
+              "model": "qwen2.5-coder:3b",
+              "strategy": "full",
+              "attempts": 2,
+              "context": 4096,
+              "max_tokens": 1024,
+              "timeout": 180
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "more-itertools-numeric-range",
+      "comparable": true,
+      "rankers": {
+        "bm25": {
+          "category": "MODEL_OUTPUT_INVALID",
+          "status": "failed",
+          "duration": 556.6100000000006,
+          "patch_attempts": 1,
+          "exit_code": 1,
+          "artifact": "more-itertools-numeric-range/bm25/result.json",
+          "settings": {
+            "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+            "ollama_version": "0.33.3",
+            "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+            "upstream_commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+            "reproducer_sha256": "fa5d5a2549f7567a1ec5d8810bd6fa35934e5b8a6490988faca477e7d9f35729",
+            "engine_sha256": {
+              "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+              "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+              "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+              "hybrid.py": "048b5d281d073cc3538e00a95027524e470f51a27150a867fc8ab3df97ddcb0a",
+              "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+              "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+              "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+              "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+              "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+              "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+              "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+              "workflow.py": "9a7a01414ee9df7a655c6b353479539d008343474b9f6f9db50a741a8f5ff824",
+              "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+            },
+            "request": {
+              "url": "https://github.com/more-itertools/more-itertools",
+              "ref": "08dca284ba5446a026afdc34067b658f9da989eb",
+              "issue": "numeric_range.__eq__ and numeric_range.__hash__ raise OverflowError for ranges whose element count exceeds sys.maxsize. Equality between distinct equivalent huge ranges should succeed and hashing should agree with the equivalent builtin range. Keep len() raising OverflowError for huge ranges and preserve ordinary and empty range semantics. Do not materialize the range.",
+              "stack_trace": "",
+              "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+              "regression_command": "python -m pytest tests/test_more.py::NumericRangeTests",
+              "model": "qwen2.5-coder:3b",
+              "strategy": "full",
+              "attempts": 2,
+              "context": 4096,
+              "max_tokens": 1024,
+              "timeout": 180
+            }
+          }
+        },
+        "current": {
+          "category": "MODEL_OUTPUT_INVALID",
+          "status": "failed",
+          "duration": 220.88999999999942,
+          "patch_attempts": 1,
+          "exit_code": 1,
+          "artifact": "more-itertools-numeric-range/current/result.json",
+          "settings": {
+            "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+            "ollama_version": "0.33.3",
+            "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+            "upstream_commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+            "reproducer_sha256": "fa5d5a2549f7567a1ec5d8810bd6fa35934e5b8a6490988faca477e7d9f35729",
+            "engine_sha256": {
+              "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+              "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+              "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+              "hybrid.py": "048b5d281d073cc3538e00a95027524e470f51a27150a867fc8ab3df97ddcb0a",
+              "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+              "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+              "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+              "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+              "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+              "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+              "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+              "workflow.py": "9a7a01414ee9df7a655c6b353479539d008343474b9f6f9db50a741a8f5ff824",
+              "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+            },
+            "request": {
+              "url": "https://github.com/more-itertools/more-itertools",
+              "ref": "08dca284ba5446a026afdc34067b658f9da989eb",
+              "issue": "numeric_range.__eq__ and numeric_range.__hash__ raise OverflowError for ranges whose element count exceeds sys.maxsize. Equality between distinct equivalent huge ranges should succeed and hashing should agree with the equivalent builtin range. Keep len() raising OverflowError for huge ranges and preserve ordinary and empty range semantics. Do not materialize the range.",
+              "stack_trace": "",
+              "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+              "regression_command": "python -m pytest tests/test_more.py::NumericRangeTests",
+              "model": "qwen2.5-coder:3b",
+              "strategy": "full",
+              "attempts": 2,
+              "context": 4096,
+              "max_tokens": 1024,
+              "timeout": 180
+            }
+          }
+        }
+      }
+    }
+  ]
+}

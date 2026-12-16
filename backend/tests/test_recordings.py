@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from backend.app.execution import valid_report
 from backend.app.patching import validate_edits, validate_evidence
-from backend.app.schemas import Proposal
+from backend.app.schemas import RecordedProposal
 
 
 def test_bundled_experiment_has_exact_case_strategy_pairs():
@@ -25,7 +25,9 @@ def test_bundled_experiment_has_exact_case_strategy_pairs():
         assert row["duration"] > 0
         assert row["events"][-1]["stage"] == "finalize"
         if row.get("patch"):
-            proposal = Proposal.model_validate({"hypotheses": row["hypotheses"], "edits": row["edits"]})
+            proposal = RecordedProposal.model_validate(
+                {"hypotheses": row["hypotheses"], "edits": row["edits"]}
+            )
             validate_evidence(proposal, row["retrieval"])
             _, diff = validate_edits(Path("benchmarks/fixtures") / row["case"], proposal.edits)
             assert diff == row["patch"]

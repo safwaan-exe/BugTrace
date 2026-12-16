@@ -2,6 +2,7 @@ import difflib
 import hashlib
 from pathlib import Path
 from .repository import safe_path
+from .schemas import ScopedEdit
 
 
 def test_integrity(root: Path):
@@ -29,10 +30,19 @@ def validate_edits(root, edits):
         if not path.is_file() or path.stat().st_size > 200000:
             raise ValueError("Missing or oversized source")
         before = path.read_text(encoding="utf-8")
-        matches = before.count(edit.old)
-        if matches != 1:
-            raise ValueError(f"Replacement must match exactly once ({edit.path}: found {matches} matches)")
-        after = before.replace(edit.old, edit.new, 1)
+        start, end = 0, len(before)
+        location = edit.path
+        if isinstance(edit, ScopedEdit):
+            lines = before.splitlines(keepends=True)
+            if not 1 <= edit.start <= edit.end <= len(lines):
+                raise ValueError(f"Invalid edit span in {edit.path}")
+            start = sum(map(len, lines[: edit.start - 1]))
+            end = start + sum(map(len, lines[edit.start - 1 : edit.end]))
+            location = f"{edit.path}:{edit.start}-{edit.end}"
+        match = before.find(edit.old, start, end)
+        if match < 0 or before.find(edit.old, match + 1, end) >= 0:
+            raise ValueError(f"Replacement must match exactly once in {location}")
+        after = before[:match] + edit.new + before[match + len(edit.old) :]
         if len(after) > 200000:
             raise ValueError("Patch exceeds source limit")
         # Parsing does not execute the source.
@@ -62,3 +72,13 @@ def validate_evidence(proposal, retrieved):
                 for c in retrieved
             ):
                 raise ValueError("Evidence is outside retrieved source ranges")
+    for edit in getattr(proposal, "edits", ()):
+        if isinstance(edit, ScopedEdit) and (
+            not any(
+                chunk["path"] == edit.path and chunk["start"] <= edit.start <= edit.end <= chunk["end"]
+                for chunk in retrieved
+            )
+        ):
+            raise ValueError(
+                f"Edit must stay within one supplied source span; rejected edit: {edit.path}:{edit.start}-{edit.end}"
+            )

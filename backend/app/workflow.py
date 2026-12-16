@@ -1,6 +1,7 @@
 import shutil
 import time
 import json
+import hashlib
 from pathlib import Path
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
@@ -26,17 +27,38 @@ def failure_context(outcome):
     }
 
 
-def retry_feedback(proposal, error, log="", diff=""):
+def retry_feedback(proposal, error, outcome=None, diff="", repeated=False):
     # Every candidate starts from the original checkout, never the previous candidate.
+    failure = None
+    if outcome is not None:
+        lines = outcome["log"].splitlines()
+        failures = []
+        for line in lines:
+            name, _, detail = line.removeprefix("FAILED ").partition(" - ")
+            if line.startswith("FAILED ") and name in outcome["report"]["nodeids"]:
+                failures.append({"test": name[:180], "message": detail[:240]})
+        failure = {
+            "failed_tests": failures[:3],
+            "assertions": [line.strip()[1:].strip()[:200] for line in lines if line.startswith("E ")][:4],
+            "log": failure_context(outcome)["log"][-300:] if not failures else "",
+        }
     return json.dumps(
         {
             "error": str(error)[:200],
             "previous_edits": [
-                {"path": e.path, "old": e.old[:180], "new": e.new[:180]} for e in proposal.edits[:2]
+                {"path": e.path, "start": e.start, "end": e.end, "old": e.old[:180], "new": e.new[:180]}
+                for e in proposal.edits[:2]
             ],
             "previous_diff": diff[:400],
-            "failure": log[-400:],
-            "instruction": "Produce a fresh minimal edit against the unchanged original source supplied as evidence.",
+            "failure": failure,
+            "instruction": (
+                (
+                    "This patch already failed. Do not submit the same source changes again. "
+                    if repeated
+                    else ""
+                )
+                + "Address the failing assertion with a different minimal edit against the original source."
+            ),
         }
     )
 
@@ -60,7 +82,9 @@ class Engine:
         self.store.save(run)
         return result
 
-    def execute(self, rid, prepared: Path | None = None, reproducer: Path | None = None):
+    def execute(
+        self, rid, prepared: Path | None = None, reproducer: Path | None = None, *, lexical_only=False
+    ):
         run = self.store.get(rid)
         request = RunRequest.model_validate(run["config"])
         if prepared is None and request.url.startswith("builtin://"):
@@ -120,14 +144,22 @@ class Engine:
             if outcome["exit_code"] != 1 or not outcome["report"]["failed"]:
                 raise EngineError("TEST_REPRODUCTION_FAILURE", "A valid failing baseline was not established")
             run["model_failure_context"] = failure_context(outcome)
-            regression_baseline = outcome if request.regression_command == request.test_command else self.event(
-                run,
-                "baseline_regression_tests",
-                lambda: execution.run_tests(baseline, request.regression_command, lambda: rid in self.cancelled),
+            regression_baseline = (
+                outcome
+                if request.regression_command == request.test_command
+                else self.event(
+                    run,
+                    "baseline_regression_tests",
+                    lambda: execution.run_tests(
+                        baseline, request.regression_command, lambda: rid in self.cancelled
+                    ),
+                )
             )
             run["regression_baseline"] = regression_baseline
             if not regression_baseline["valid"]:
-                raise EngineError("TEST_EXECUTION_FAILURE", "Baseline regression environment or report was invalid")
+                raise EngineError(
+                    "TEST_EXECUTION_FAILURE", "Baseline regression environment or report was invalid"
+                )
             return {"run": run}
 
         def analyze(state):
@@ -140,7 +172,11 @@ class Engine:
                 (c for c in chunks if not c["is_test"]), key=lambda c: (c["path"], c["start"])
             )[:1]
             run["retrieval"] = self.event(
-                run, "retrieve_evidence", lambda: retrieve(chunks, request.issue + "\n" + request.stack_trace)
+                run,
+                "retrieve_evidence",
+                lambda: retrieve(
+                    chunks, request.issue + "\n" + request.stack_trace, lexical_only=lexical_only
+                ),
             )
             if not run["retrieval"]:
                 raise EngineError("RETRIEVAL_MISS", "No code evidence found")
@@ -150,6 +186,7 @@ class Engine:
             feedback = ""
             budget = request.attempts if request.strategy == "full" else 1
             run["attempts"] = []
+            tested = {}
             for attempt in range(budget):
                 run["retry_count"] = attempt
                 evidence = run["minimal_context"] if request.strategy == "minimal" else run["retrieval"]
@@ -181,10 +218,30 @@ class Engine:
                         feedback = retry_feedback(proposal, exc)
                         continue
                     raise EngineError("PATCH_VALIDATION_ERROR", str(exc)) from exc
+                fingerprint = hashlib.sha256(
+                    json.dumps(
+                        sorted((path.relative_to(baseline).as_posix(), after) for path, _, after in changes)
+                    ).encode()
+                ).hexdigest()
+                if fingerprint in tested:
+                    previous, reason, failed = tested[fingerprint]
+                    run["attempts"].append(
+                        {
+                            "number": attempt + 1,
+                            "outcome": "duplicate_patch",
+                            "duplicate_of": previous,
+                        }
+                    )
+                    feedback = retry_feedback(proposal, reason, failed, diff, repeated=True)
+                    continue
                 run["hypotheses"] = [h.model_dump() for h in proposal.hypotheses]
                 run["patch"] = diff
                 run["edits"] = [e.model_dump() for e in proposal.edits]
-                run["attempts"].append({"number": attempt + 1, "patch": diff})
+                # Summary reports describe the displayed patch only.
+                run.pop("verification", None)
+                run.pop("regression", None)
+                attempt_record = {"number": attempt + 1, "patch": diff}
+                run["attempts"].append(attempt_record)
                 candidate = root / f"candidate-{attempt}"
                 shutil.copytree(baseline, candidate, ignore=shutil.ignore_patterns(".git"))
                 integrity = test_integrity(candidate)
@@ -200,6 +257,7 @@ class Engine:
                     ),
                 )
                 run["verification"] = outcome
+                attempt_record["verification"] = outcome
                 base_nodes = run["baseline"]["report"]["nodeids"]
                 if not outcome["valid"] or outcome["report"]["nodeids"] != base_nodes:
                     raise EngineError("TEST_EXECUTION_FAILURE", "Invalid report or changed test collection")
@@ -212,11 +270,13 @@ class Engine:
                         ),
                     )
                     run["regression"] = regression
+                    attempt_record["regression"] = regression
                     if regression["valid"] and set(regression["report"]["nodeids"]) != set(
                         run["regression_baseline"]["report"]["nodeids"]
                     ):
                         raise EngineError("TEST_EXECUTION_FAILURE", "Regression test collection changed")
                     if regression["valid"] and regression["exit_code"] == 0:
+                        attempt_record["outcome"] = "verified"
                         run.update(
                             status="verified",
                             category="VERIFIED_FIX",
@@ -226,13 +286,14 @@ class Engine:
                     if not regression["valid"]:
                         raise EngineError("TEST_EXECUTION_FAILURE", "Regression test environment was invalid")
                     run["attempts"][-1]["outcome"] = "regression_failure"
+                    tested[fingerprint] = (attempt + 1, "Regression tests failed", regression)
                     if attempt + 1 < budget:
-                        feedback = retry_feedback(
-                            proposal, "Regression tests failed", regression["log"], diff
-                        )
+                        feedback = retry_feedback(proposal, "Regression tests failed", regression, diff)
                         continue
                     raise EngineError("REGRESSION_FAILURE", "Regression tests failed")
-                feedback = retry_feedback(proposal, "Original failing test still fails", outcome["log"], diff)
+                reason = "Original failing test still fails"
+                tested[fingerprint] = (attempt + 1, reason, outcome)
+                feedback = retry_feedback(proposal, reason, outcome, diff)
                 run["attempts"][-1]["outcome"] = "failing_test_remains"
             raise EngineError(
                 "RETRY_BUDGET_EXHAUSTED",

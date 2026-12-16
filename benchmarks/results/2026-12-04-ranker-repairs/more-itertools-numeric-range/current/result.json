@@ -1,0 +1,786 @@
+{
+  "case": {
+    "id": "more-itertools-numeric-range",
+    "role": "held-out from model-feedback tuning",
+    "url": "https://github.com/more-itertools/more-itertools",
+    "buggy_commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+    "fixed_commit": "c629214760c78c0a2235e896d335cccfb3a64466",
+    "provenance": "https://github.com/more-itertools/more-itertools/pull/1345",
+    "issue": "numeric_range.__eq__ and numeric_range.__hash__ raise OverflowError for ranges whose element count exceeds sys.maxsize. Equality between distinct equivalent huge ranges should succeed and hashing should agree with the equivalent builtin range. Keep len() raising OverflowError for huge ranges and preserve ordinary and empty range semantics. Do not materialize the range.",
+    "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+    "regression_command": "python -m pytest tests/test_more.py::NumericRangeTests"
+  },
+  "created_at": "2026-12-04T08:16:35.604220+00:00",
+  "model": "qwen2.5-coder:3b",
+  "context": 4096,
+  "max_tokens": 1024,
+  "timeout": 180,
+  "attempts": 2,
+  "ranker": "current",
+  "runtime": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "source_mode": "verified cached snapshot replay; no GitHub requests",
+  "upstream_commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+  "reproducer_sha256": "fa5d5a2549f7567a1ec5d8810bd6fa35934e5b8a6490988faca477e7d9f35729",
+  "engine_sha256": {
+    "config.py": "88caa6fbe018a6804e2df544e21e7182bbf5c026daeed3849e71d0c2e8dc9d41",
+    "evaluation.py": "91836218ec4852e101d9f98ed22692ea2ec463d525a6e1babad07b0aa85760c0",
+    "execution.py": "cb9fda79dbfd764c2a1b3d8df7c226aeb57317f7cf8e77b831c87eaf78417b5f",
+    "hybrid.py": "048b5d281d073cc3538e00a95027524e470f51a27150a867fc8ab3df97ddcb0a",
+    "main.py": "eeffb0126daa59f2788ec7fc833f920bd0e001aadc5dd02228363b6dd9ececa3",
+    "model.py": "2e94c57d0da49bc624343ea40513bbe13406237ccbf6019e4f6b7154cc4345be",
+    "patching.py": "46d99e0d9dabab9a9c84802b42790651d233f448d8255fc109bd4f32b0b1c638",
+    "persistence.py": "e9fd1e34155cbbdf7facc5e6cec145923d29193aaa74ffd3f2a05585c104a658",
+    "repository.py": "d38a2076b0d9457f88b8f78697acc10e1775cc080cc073bd4bcd2c0c80dd2792",
+    "retrieval.py": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+    "schemas.py": "b5c8341899b2350e57c7f1bcc5db67a44c8a55be6fbef5a202e023ea6c0090a7",
+    "workflow.py": "9a7a01414ee9df7a655c6b353479539d008343474b9f6f9db50a741a8f5ff824",
+    "__init__.py": "c2c9d7befaddacdbe2066a3caedfea8e4ca43847a0639fc96077b4e8f94e6ec6"
+  },
+  "controls": {
+    "buggy": {
+      "commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+      "reproduction": {
+        "exit_code": 1,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-i5wgyjzo\nconfigfile: pyproject.toml\ncollected 2 items\n\ntests/test_bugtrace_reproduction.py FF                                   [100%]\n\n=================================== FAILURES ===================================\n______________________________ test_huge_equality ______________________________\n\n    def test_huge_equality():\n        limit = 10 ** 30\n>       assert numeric_range(0, limit, 2) == numeric_range(0, limit - 1, 2)\n\ntests/test_bugtrace_reproduction.py:8: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = numeric_range(0, 1000000000000000000000000000000, 2)\nother = numeric_range(0, 999999999999999999999999999999, 2)\n\n    def __eq__(self, other):\n        # numeric_range object equality is intended to mirror the built-in range\n        # object's equality.\n        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L499\n        if not isinstance(other, numeric_range):\n            return False\n    \n        if self is other:\n            return True\n    \n>       len_self = len(self)\nE       OverflowError: cannot fit 'int' into an index-sized integer\n\nmore_itertools/more.py:2379: OverflowError\n__________________________ test_huge_hash_and_length ___________________________\n\n    def test_huge_hash_and_length():\n        limit = 10 ** 30\n        value = numeric_range(0, limit, 2)\n>       assert hash(value) == hash(range(0, limit, 2))\n\ntests/test_bugtrace_reproduction.py:15: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = numeric_range(0, 1000000000000000000000000000000, 2)\n\n    def __hash__(self):\n        # numeric_range hashing is intended to mirror the built-in range object's\n        # hashing.\n        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L570\n>       len_self = len(self)\nE       OverflowError: cannot fit 'int' into an index-sized integer\n\nmore_itertools/more.py:2414: OverflowError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_huge_equality - OverflowErro...\nFAILED tests/test_bugtrace_reproduction.py::test_huge_hash_and_length - Overf...\n============================== 2 failed in 0.15s ===============================\nBUGTRACE_REPORT={\"collected\": 2, \"passed\": 0, \"failed\": 2, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_huge_equality\", \"tests/test_bugtrace_reproduction.py::test_huge_hash_and_length\"]}\n",
+        "duration": 9.23399999999674,
+        "valid": true,
+        "report": {
+          "collected": 2,
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_bugtrace_reproduction.py::test_huge_equality",
+            "tests/test_bugtrace_reproduction.py::test_huge_hash_and_length"
+          ]
+        },
+        "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      },
+      "regression": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-rt4d00fg\nconfigfile: pyproject.toml\ncollected 23 items\n\ntests/test_more.py .......................                               [100%]\n\n============================== 23 passed in 0.40s ==============================\nBUGTRACE_REPORT={\"collected\": 23, \"passed\": 23, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::NumericRangeTests::test_arg_count\", \"tests/test_more.py::NumericRangeTests::test_bad_key\", \"tests/test_more.py::NumericRangeTests::test_basic\", \"tests/test_more.py::NumericRangeTests::test_bool\", \"tests/test_more.py::NumericRangeTests::test_contains\", \"tests/test_more.py::NumericRangeTests::test_contains_items_with_inexact_step\", \"tests/test_more.py::NumericRangeTests::test_contains_non_items_with_inexact_step\", \"tests/test_more.py::NumericRangeTests::test_count\", \"tests/test_more.py::NumericRangeTests::test_empty_reversed\", \"tests/test_more.py::NumericRangeTests::test_eq\", \"tests/test_more.py::NumericRangeTests::test_get_item_by_index\", \"tests/test_more.py::NumericRangeTests::test_get_item_by_slice\", \"tests/test_more.py::NumericRangeTests::test_index\", \"tests/test_more.py::NumericRangeTests::test_iter_twice\", \"tests/test_more.py::NumericRangeTests::test_len\", \"tests/test_more.py::NumericRangeTests::test_len_matches_iteration\", \"tests/test_more.py::NumericRangeTests::test_parent_classes\", \"tests/test_more.py::NumericRangeTests::test_pickle\", \"tests/test_more.py::NumericRangeTests::test_repr\", \"tests/test_more.py::NumericRangeTests::test_reversed\", \"tests/test_more.py::NumericRangeTests::test_reversed_datetime_limits\", \"tests/test_more.py::NumericRangeTests::test_reversed_preserves_float_values\", \"tests/test_more.py::NumericRangeTests::test_zero_step\"]}\n",
+        "duration": 1.389999999999418,
+        "valid": true,
+        "report": {
+          "collected": 23,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_more.py::NumericRangeTests::test_arg_count",
+            "tests/test_more.py::NumericRangeTests::test_bad_key",
+            "tests/test_more.py::NumericRangeTests::test_basic",
+            "tests/test_more.py::NumericRangeTests::test_bool",
+            "tests/test_more.py::NumericRangeTests::test_contains",
+            "tests/test_more.py::NumericRangeTests::test_contains_items_with_inexact_step",
+            "tests/test_more.py::NumericRangeTests::test_contains_non_items_with_inexact_step",
+            "tests/test_more.py::NumericRangeTests::test_count",
+            "tests/test_more.py::NumericRangeTests::test_empty_reversed",
+            "tests/test_more.py::NumericRangeTests::test_eq",
+            "tests/test_more.py::NumericRangeTests::test_get_item_by_index",
+            "tests/test_more.py::NumericRangeTests::test_get_item_by_slice",
+            "tests/test_more.py::NumericRangeTests::test_index",
+            "tests/test_more.py::NumericRangeTests::test_iter_twice",
+            "tests/test_more.py::NumericRangeTests::test_len",
+            "tests/test_more.py::NumericRangeTests::test_len_matches_iteration",
+            "tests/test_more.py::NumericRangeTests::test_parent_classes",
+            "tests/test_more.py::NumericRangeTests::test_pickle",
+            "tests/test_more.py::NumericRangeTests::test_repr",
+            "tests/test_more.py::NumericRangeTests::test_reversed",
+            "tests/test_more.py::NumericRangeTests::test_reversed_datetime_limits",
+            "tests/test_more.py::NumericRangeTests::test_reversed_preserves_float_values",
+            "tests/test_more.py::NumericRangeTests::test_zero_step"
+          ]
+        },
+        "command": "python -m pytest tests/test_more.py::NumericRangeTests",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      }
+    },
+    "upstream_fixed": {
+      "commit": "c629214760c78c0a2235e896d335cccfb3a64466",
+      "reproduction": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-3j0saazu\nconfigfile: pyproject.toml\ncollected 2 items\n\ntests/test_bugtrace_reproduction.py ..                                   [100%]\n\n============================== 2 passed in 0.08s ===============================\nBUGTRACE_REPORT={\"collected\": 2, \"passed\": 2, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_huge_equality\", \"tests/test_bugtrace_reproduction.py::test_huge_hash_and_length\"]}\n",
+        "duration": 1.2039999999979045,
+        "valid": true,
+        "report": {
+          "collected": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_bugtrace_reproduction.py::test_huge_equality",
+            "tests/test_bugtrace_reproduction.py::test_huge_hash_and_length"
+          ]
+        },
+        "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      },
+      "regression": {
+        "exit_code": 0,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-j724z38p\nconfigfile: pyproject.toml\ncollected 25 items\n\ntests/test_more.py .........................                             [100%]\n\n============================== 25 passed in 0.34s ==============================\nBUGTRACE_REPORT={\"collected\": 25, \"passed\": 25, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::NumericRangeTests::test_arg_count\", \"tests/test_more.py::NumericRangeTests::test_bad_key\", \"tests/test_more.py::NumericRangeTests::test_basic\", \"tests/test_more.py::NumericRangeTests::test_bool\", \"tests/test_more.py::NumericRangeTests::test_contains\", \"tests/test_more.py::NumericRangeTests::test_contains_items_with_inexact_step\", \"tests/test_more.py::NumericRangeTests::test_contains_non_items_with_inexact_step\", \"tests/test_more.py::NumericRangeTests::test_count\", \"tests/test_more.py::NumericRangeTests::test_empty_reversed\", \"tests/test_more.py::NumericRangeTests::test_eq\", \"tests/test_more.py::NumericRangeTests::test_eq_above_maxsize\", \"tests/test_more.py::NumericRangeTests::test_get_item_by_index\", \"tests/test_more.py::NumericRangeTests::test_get_item_by_slice\", \"tests/test_more.py::NumericRangeTests::test_hash_above_maxsize\", \"tests/test_more.py::NumericRangeTests::test_index\", \"tests/test_more.py::NumericRangeTests::test_iter_twice\", \"tests/test_more.py::NumericRangeTests::test_len\", \"tests/test_more.py::NumericRangeTests::test_len_matches_iteration\", \"tests/test_more.py::NumericRangeTests::test_parent_classes\", \"tests/test_more.py::NumericRangeTests::test_pickle\", \"tests/test_more.py::NumericRangeTests::test_repr\", \"tests/test_more.py::NumericRangeTests::test_reversed\", \"tests/test_more.py::NumericRangeTests::test_reversed_datetime_limits\", \"tests/test_more.py::NumericRangeTests::test_reversed_preserves_float_values\", \"tests/test_more.py::NumericRangeTests::test_zero_step\"]}\n",
+        "duration": 1.735000000000582,
+        "valid": true,
+        "report": {
+          "collected": 25,
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "nodeids": [
+            "tests/test_more.py::NumericRangeTests::test_arg_count",
+            "tests/test_more.py::NumericRangeTests::test_bad_key",
+            "tests/test_more.py::NumericRangeTests::test_basic",
+            "tests/test_more.py::NumericRangeTests::test_bool",
+            "tests/test_more.py::NumericRangeTests::test_contains",
+            "tests/test_more.py::NumericRangeTests::test_contains_items_with_inexact_step",
+            "tests/test_more.py::NumericRangeTests::test_contains_non_items_with_inexact_step",
+            "tests/test_more.py::NumericRangeTests::test_count",
+            "tests/test_more.py::NumericRangeTests::test_empty_reversed",
+            "tests/test_more.py::NumericRangeTests::test_eq",
+            "tests/test_more.py::NumericRangeTests::test_eq_above_maxsize",
+            "tests/test_more.py::NumericRangeTests::test_get_item_by_index",
+            "tests/test_more.py::NumericRangeTests::test_get_item_by_slice",
+            "tests/test_more.py::NumericRangeTests::test_hash_above_maxsize",
+            "tests/test_more.py::NumericRangeTests::test_index",
+            "tests/test_more.py::NumericRangeTests::test_iter_twice",
+            "tests/test_more.py::NumericRangeTests::test_len",
+            "tests/test_more.py::NumericRangeTests::test_len_matches_iteration",
+            "tests/test_more.py::NumericRangeTests::test_parent_classes",
+            "tests/test_more.py::NumericRangeTests::test_pickle",
+            "tests/test_more.py::NumericRangeTests::test_repr",
+            "tests/test_more.py::NumericRangeTests::test_reversed",
+            "tests/test_more.py::NumericRangeTests::test_reversed_datetime_limits",
+            "tests/test_more.py::NumericRangeTests::test_reversed_preserves_float_values",
+            "tests/test_more.py::NumericRangeTests::test_zero_step"
+          ]
+        },
+        "command": "python -m pytest tests/test_more.py::NumericRangeTests",
+        "image": "bugtrace-runner:local",
+        "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+      }
+    }
+  },
+  "ollama_version": "0.33.3",
+  "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+  "runner_image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d",
+  "model_run": {
+    "id": "3c1f5668263244efb7a4d5fb335eeb70",
+    "status": "failed",
+    "created_at": "2026-12-04T08:16:50.907829+00:00",
+    "config": {
+      "url": "https://github.com/more-itertools/more-itertools",
+      "ref": "08dca284ba5446a026afdc34067b658f9da989eb",
+      "issue": "numeric_range.__eq__ and numeric_range.__hash__ raise OverflowError for ranges whose element count exceeds sys.maxsize. Equality between distinct equivalent huge ranges should succeed and hashing should agree with the equivalent builtin range. Keep len() raising OverflowError for huge ranges and preserve ordinary and empty range semantics. Do not materialize the range.",
+      "stack_trace": "",
+      "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+      "regression_command": "python -m pytest tests/test_more.py::NumericRangeTests",
+      "model": "qwen2.5-coder:3b",
+      "strategy": "full",
+      "attempts": 2,
+      "context": 4096,
+      "max_tokens": 1024,
+      "timeout": 180
+    },
+    "approved": false,
+    "retrieval": [
+      {
+        "path": "more_itertools/more.py",
+        "start": 2276,
+        "end": 2512,
+        "symbol": "numeric_range",
+        "source": "class numeric_range(Sequence):\n    \"\"\"An extension of the built-in ``range()`` function whose arguments can\n    be any orderable numeric type.\n\n    With only *stop* specified, *start* defaults to ``0`` and *step*\n    defaults to ``1``. The output items will match the type of *stop*:\n\n        >>> list(numeric_range(3.5))\n        [0.0, 1.0, 2.0, 3.0]\n\n    With only *start* and *stop* specified, *step* defaults to ``1``, typed\n    to match *stop* - *start*. The output items will match the type of\n    ``start + step``:\n\n        >>> from decimal import Decimal\n        >>> start = Decimal('2.1')\n        >>> stop = Decimal('5.1')\n        >>> list(numeric_range(start, stop))\n        [Decimal('2.1'), Decimal('3.1'), Decimal('4.1')]\n\n    With *start*, *stop*, and *step*  specified the output items will match\n    the type of ``start + step``:\n\n        >>> from fractions import Fraction\n        >>> start = Fraction(1, 2)  # Start at 1/2\n        >>> stop = Fraction(5, 2)  # End at 5/2\n        >>> step = Fraction(1, 2)  # Count by 1/2\n        >>> list(numeric_range(start, stop, step))\n        [Fraction(1, 2), Fraction(1, 1), Fraction(3, 2), Fraction(2, 1)]\n\n    If *step* is zero, ``ValueError`` is raised. Negative steps are supported:\n\n        >>> list(numeric_range(3, -1, -1.0))\n        [3.0, 2.0, 1.0, 0.0]\n\n    Be aware of the limitations of floating-point numbers; the representation\n    of the yielded numbers may be surprising.\n\n    ``datetime.datetime`` objects can be used for *start* and *stop*, if *step*\n    is a ``datetime.timedelta`` object:\n\n        >>> import datetime\n        >>> start = datetime.datetime(2019, 1, 1)\n        >>> stop = datetime.datetime(2019, 1, 3)\n        >>> step = datetime.timedelta(days=1)\n        >>> items = iter(numeric_range(start, stop, step))\n        >>> next(items)\n        datetime.datetime(2019, 1, 1, 0, 0)\n        >>> next(items)\n        datetime.datetime(2019, 1, 2, 0, 0)\n\n    \"\"\"\n\n    _EMPTY_HASH = hash(range(0, 0))\n\n    def __init__(self, *args):\n        argc = len(args)\n        if argc == 1:\n            (self._stop,) = args\n            self._start = type(self._stop)(0)\n            self._step = type(self._stop - self._start)(1)\n        elif argc == 2:\n            self._start, self._stop = args\n            self._step = type(self._stop - self._start)(1)\n        elif argc == 3:\n            self._start, self._stop, self._step = args\n        elif argc == 0:\n            raise TypeError(\n                f'numeric_range expected at least 1 argument, got {argc}'\n            )\n        else:\n            raise TypeError(\n                f'numeric_range expected at most 3 arguments, got {argc}'\n            )\n\n        self._zero = type(self._step)(0)\n        if self._step == self._zero:\n            raise ValueError('numeric_range() arg 3 must not be zero')\n        self._growing = self._step > self._zero\n\n    def __bool__(self):\n        if self._growing:\n            return self._start < self._stop\n        else:\n            return self._start > self._stop\n\n    def __contains__(self, elem):\n        try:\n            self.index(elem)\n        except ValueError:\n            return False\n        return True\n\n    def __eq__(self, other):\n        # numeric_range object equality is intended to mirror the built-in range\n        # object's equality.\n        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L499\n        if not isinstance(other, numeric_range):\n            return False\n\n        if self is other:\n            return True\n\n        len_self = len(self)\n        if len_self != len(other):\n            return False\n\n        if not len_self:\n            return True\n\n        if self._start != other._start:\n            return False\n\n        if len_self == 1:\n            return True\n\n        return self._step == other._step\n\n    def __getitem__(self, key):\n        if isinstance(key, int):\n            return self._get_by_index(key)\n        elif isinstance(key, slice):\n            start_idx, stop_idx, step_idx = key.indices(self._len)\n            return numeric_range(\n                self._start + start_idx * self._step,\n                self._start + stop_idx * self._step,\n                self._step * step_idx,\n            )\n        else:\n            raise TypeError(\n                'numeric range indices must be '\n                f'integers or slices, not {type(key).__name__}'\n            )\n\n    def __hash__(self):\n        # numeric_range hashing is intended to mirror the built-in range object's\n        # hashing.\n        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L570\n        len_self = len(self)\n        if not len_self:\n            return hash((len_self, None, None))\n        if len_self == 1:\n            return hash((len_self, self._start, None))\n        return hash((len_self, self._start, self._step))\n\n    def __iter__(self):\n        values = (self._start + (n * self._step) for n in count())\n        if self._growing:\n            return takewhile(partial(gt, self._stop), values)\n        else:\n            return takewhile(partial(lt, self._stop), values)\n\n    def __len__(self):\n        return self._len\n\n    @cached_property\n    def _len(self):\n        if self._growing:\n            start = self._start\n            stop = self._stop\n            step = self._step\n        else:\n            start = self._stop\n            stop = self._start\n            step = -self._step\n        distance = stop - start\n        if distance <= self._zero:\n            return 0\n        else:  # distance > 0 and step > 0: regular euclidean division\n            q, r = divmod(distance, step)\n            n = int(q) + int(r != self._zero)\n            # The division above measures the distance to cover, but the items\n            # are produced by repeated multiplication (see `__iter__`). With\n            # inexact arithmetic the two disagree at the boundary, so settle\n            # the count against the items themselves.\n            while n and not self._before_stop(n - 1):\n                n -= 1\n            while self._before_stop(n):\n                n += 1\n            return n\n\n    def _before_stop(self, i):\n        value = self._start + i * self._step\n        return value < self._stop if self._growing else value > self._stop\n\n    def __reduce__(self):\n        return numeric_range, (self._start, self._stop, self._step)\n\n    def __repr__(self):\n        if self._step == 1:\n            return f\"numeric_range({self._start!r}, {self._stop!r})\"\n        return (\n            f\"numeric_range({self._start!r}, {self._stop!r}, {self._step!r})\"\n        )\n\n    def __reversed__(self):\n        start = self._start\n        step = self._step\n        for i in reversed(range(self._len)):\n            yield start + i * step\n\n    def count(self, value):\n        return int(value in self)\n\n    def index(self, value):\n        if self._growing:\n            if self._start <= value < self._stop:\n                q, _ = divmod(value - self._start, self._step)\n                return self._index_near(int(q), value)\n        else:\n            if self._start >= value > self._stop:\n                q, _ = divmod(self._start - value, -self._step)\n                return self._index_near(int(q), value)\n\n        raise ValueError(f\"{value} is not in numeric range\")\n\n    def _index_near(self, i, value):\n        # `i` is the quotient of the division of `value` by the step, which\n        # locates the value on the grid of items this range produces. For\n        # exact types that quotient is the index. For inexact ones (floats)\n        # it can land one short, and the remainder of the division is not a\n        # reliable membership test either: `numeric_range(0.0, 1.0, 0.1)`\n        # yields 0.30000000000000004, which leaves a non-zero remainder.\n        # So compare against the item the range actually produces there.\n        for candidate in (i, i + 1):\n            if 0 <= candidate < self._len:\n                if self._start + candidate * self._step == value:\n                    return candidate\n\n        raise ValueError(f\"{value} is not in numeric range\")\n\n    def _get_by_index(self, i):\n        if i < 0:\n            i += self._len\n        if i < 0 or i >= self._len:\n            raise IndexError(\"numeric range object index out of range\")\n        return self._start + i * self._step",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 59.8542,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 2410,
+        "end": 2419,
+        "symbol": "__hash__",
+        "source": "    def __hash__(self):\n        # numeric_range hashing is intended to mirror the built-in range object's\n        # hashing.\n        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L570\n        len_self = len(self)\n        if not len_self:\n            return hash((len_self, None, None))\n        if len_self == 1:\n            return hash((len_self, self._start, None))\n        return hash((len_self, self._start, self._step))",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 53.4562,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 2369,
+        "end": 2392,
+        "symbol": "__eq__",
+        "source": "    def __eq__(self, other):\n        # numeric_range object equality is intended to mirror the built-in range\n        # object's equality.\n        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L499\n        if not isinstance(other, numeric_range):\n            return False\n\n        if self is other:\n            return True\n\n        len_self = len(self)\n        if len_self != len(other):\n            return False\n\n        if not len_self:\n            return True\n\n        if self._start != other._start:\n            return False\n\n        if len_self == 1:\n            return True\n\n        return self._step == other._step",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 52.0006,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 2477,
+        "end": 2478,
+        "symbol": "count",
+        "source": "    def count(self, value):\n        return int(value in self)",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 16.9524,
+        "method": "BM25, exact symbol",
+        "reason": "Matched issue tokens and BM25, exact symbol",
+        "structural_rank": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "path": "tests/test_bugtrace_reproduction.py",
+        "start": 12,
+        "end": 17,
+        "symbol": "test_huge_hash_and_length",
+        "source": "def test_huge_hash_and_length():\n    limit = 10 ** 30\n    value = numeric_range(0, limit, 2)\n    assert hash(value) == hash(range(0, limit, 2))\n    with pytest.raises(OverflowError):\n        len(value)",
+        "imports": [
+          "import pytest",
+          "from more_itertools import numeric_range"
+        ],
+        "is_test": true,
+        "score": 80.9517,
+        "method": "BM25, related test",
+        "reason": "Matched issue tokens and BM25, related test",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "tests/test_bugtrace_reproduction.py",
+        "start": 6,
+        "end": 9,
+        "symbol": "test_huge_equality",
+        "source": "def test_huge_equality():\n    limit = 10 ** 30\n    assert numeric_range(0, limit, 2) == numeric_range(0, limit - 1, 2)\n    assert numeric_range(0, limit) != numeric_range(1, limit + 1)",
+        "imports": [
+          "import pytest",
+          "from more_itertools import numeric_range"
+        ],
+        "is_test": true,
+        "score": 53.4732,
+        "method": "BM25, related test",
+        "reason": "Matched issue tokens and BM25, related test",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 2492,
+        "end": 2505,
+        "symbol": "_index_near",
+        "source": "    def _index_near(self, i, value):\n        # `i` is the quotient of the division of `value` by the step, which\n        # locates the value on the grid of items this range produces. For\n        # exact types that quotient is the index. For inexact ones (floats)\n        # it can land one short, and the remainder of the division is not a\n        # reliable membership test either: `numeric_range(0.0, 1.0, 0.1)`\n        # yields 0.30000000000000004, which leaves a non-zero remainder.\n        # So compare against the item the range actually produces there.\n        for candidate in (i, i + 1):\n            if 0 <= candidate < self._len:\n                if self._start + candidate * self._step == value:\n                    return candidate\n\n        raise ValueError(f\"{value} is not in numeric range\")",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 35.2417,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/more.py",
+        "start": 4456,
+        "end": 4483,
+        "symbol": "product_index",
+        "source": "def product_index(element, *iterables, repeat=1):\n    \"\"\"Equivalent to ``list(product(*iterables, repeat=repeat)).index(tuple(element))``\n\n    The products of *iterables* can be ordered lexicographically.\n    :func:`product_index` computes the first index of *element* without\n    computing the previous products.\n\n        >>> product_index([8, 2], range(10), range(5))\n        42\n\n    The *repeat* keyword argument specifies the number of repetitions\n    of the iterables::\n\n        >>> product_index([8, 0, 7], range(10), repeat=3)\n        807\n\n    ``ValueError`` will be raised if the given *element* isn't in the product\n    of *args*.\n    \"\"\"\n    elements = tuple(element)\n    pools = tuple(map(tuple, iterables)) * repeat\n    if len(elements) != len(pools):\n        raise ValueError('element is not a product of args')\n\n    index = 0\n    for elem, pool in zip(elements, pools):\n        index = index * len(pool) + pool.index(elem)\n    return index",
+        "imports": [
+          "import math",
+          "import types",
+          "from collections import Counter, defaultdict, deque",
+          "from collections.abc import Sequence",
+          "from contextlib import suppress",
+          "from functools import cached_property, partial, wraps",
+          "from heapq import heapify, heapreplace",
+          "from itertools import chain, combinations, compress, count, cycle, dropwhile, groupby, islice, permutations, repeat, starmap, takewhile, tee, zip_longest, product",
+          "from math import comb, e, exp, floor, fsum, log, log1p, perm, tau",
+          "from math import ceil, prod",
+          "from queue import Empty, Queue",
+          "from random import random, randrange, shuffle, uniform",
+          "from operator import attrgetter, getitem, is_not, itemgetter, lt, neg, sub, gt",
+          "from sys import maxsize",
+          "from time import monotonic",
+          "from threading import Lock",
+          "from .recipes import _marker, consume, first_true, flatten, is_prime, nth, powerset, sieve, take, unique_everseen, all_equal, batched",
+          "from math import sumprod as _fsumprod"
+        ],
+        "is_test": false,
+        "score": 31.999,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "tests/test_recipes.py",
+        "start": 685,
+        "end": 708,
+        "symbol": "TestRandomDerangement",
+        "source": "class TestRandomDerangement(TestCase):\n    def test_basics(self):\n        word = tuple('love')\n        for _ in range(20):\n            d = mi.random_derangement(word)\n            self.assertEqual(len(d), len(word))  # Same size\n            self.assertEqual(set(d), set(word))  # Same values\n            self.assertFalse(any(map(eq, d, word)))  # No fixed points\n\n        c = Counter(mi.random_derangement(word) for _ in range(10_000))\n\n        # Repeated calls generate exactly the set of valid derangements.\n        self.assertEqual(set(c), set(mi.derangements(word)))\n\n        # Check approximate equidistribution (all counts within eight\n        # standard deviations of the expected mean).\n        self.assertTrue(940 <= min(c.values()) and max(c.values()) <= 1280)\n\n        # Corner case for empty input\n        self.assertEqual(mi.random_derangement(''), ())\n\n        # Error case\n        with self.assertRaises(IndexError):\n            mi.random_derangement('x')  # Not enough values",
+        "imports": [
+          "from collections import Counter",
+          "from decimal import Decimal",
+          "from doctest import DocTestSuite",
+          "from fractions import Fraction",
+          "from functools import reduce",
+          "from itertools import combinations, count, groupby, permutations, islice",
+          "from operator import mul, eq",
+          "from math import comb, prod, factorial",
+          "from statistics import mean",
+          "from unittest import TestCase",
+          "from unittest.mock import patch",
+          "import more_itertools as mi",
+          "import statistics",
+          "import random"
+        ],
+        "is_test": true,
+        "score": 31.2384,
+        "method": "BM25, related test",
+        "reason": "Matched issue tokens and BM25, related test",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "path": "more_itertools/recipes.py",
+        "start": 1571,
+        "end": 1597,
+        "symbol": "running_statistics",
+        "source": "def running_statistics(iterable, *, maxlen=None):\n    \"\"\"Statistics for values seen so far or values in a sliding window.\n\n    Set *maxlen* to a positive integer to specify the maximum size\n    of the sliding window.  The default of *None* is equivalent to\n    an unbounded window.\n\n    Yields instances of a ``Stats`` dataclass with fields for the dataset *size*,\n    *minimum* value, *median* value, *maximum* value, and the arithmetic *mean*.\n\n    Supports numeric types such as int, float, Decimal, and Fraction,\n    but not complex numbers which are unorderable.\n    \"\"\"\n\n    if maxlen is not None:\n        maxlen = _index(maxlen)\n\n    # fmt: off\n    t0, t1, t2, t3 = tee(iterable, 4)\n    return map(\n        Stats,\n        count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen)),\n        running_min(t0, maxlen=maxlen),\n        running_median(t1, maxlen=maxlen),\n        running_max(t2, maxlen=maxlen),\n        running_mean(t3, maxlen=maxlen),\n    )",
+        "imports": [
+          "import random",
+          "from bisect import bisect_left, insort",
+          "from collections import deque",
+          "from contextlib import suppress",
+          "from dataclasses import dataclass",
+          "from functools import lru_cache, reduce",
+          "from heapq import heappush, heappushpop",
+          "from itertools import accumulate, chain, combinations, compress, count, cycle, filterfalse, groupby, islice, pairwise as itertools_pairwise, product, repeat, starmap, takewhile, tee, zip_longest",
+          "from math import prod, comb, isqrt, gcd",
+          "from operator import mul, getitem, index as _index, is_, itemgetter, truediv",
+          "from random import randrange, sample, choice, shuffle",
+          "from sys import hexversion",
+          "from heapq import heappush_max, heappushpop_max",
+          "from math import sumprod as _sumprod",
+          "from itertools import batched as itertools_batched"
+        ],
+        "is_test": false,
+        "score": 30.7325,
+        "method": "BM25",
+        "reason": "Matched issue tokens and BM25",
+        "structural_rank": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "hypotheses": [],
+    "model_calls": [
+      {
+        "stage": "Diagnosis",
+        "status": "responded",
+        "input_tokens": 1810,
+        "output_tokens": 264,
+        "context": 4096,
+        "max_tokens": 1024,
+        "done_reason": "stop",
+        "duration": 80.98399999999674
+      },
+      {
+        "stage": "Proposal",
+        "status": "responded",
+        "input_tokens": 2029,
+        "output_tokens": 324,
+        "context": 4096,
+        "max_tokens": 1024,
+        "done_reason": "stop",
+        "duration": 41.03100000000268
+      },
+      {
+        "stage": "Diagnosis",
+        "status": "responded",
+        "input_tokens": 1798,
+        "output_tokens": 216,
+        "context": 4096,
+        "max_tokens": 1024,
+        "done_reason": "stop",
+        "duration": 67.32800000000861,
+        "validation_error": "Evidence is outside retrieved source ranges; allowed citations: [{'path': 'more_itertools/more.py', 'start': 2276, 'end': 2331}]; rejected: [{'path': 'more_itertools/more.py', 'start': 2414, 'end': 2417}]"
+      },
+      {
+        "stage": "Diagnosis",
+        "status": "responded",
+        "input_tokens": 1907,
+        "output_tokens": 205,
+        "context": 4096,
+        "max_tokens": 1024,
+        "done_reason": "stop",
+        "duration": 24.703999999997905,
+        "validation_error": "Evidence is outside retrieved source ranges; allowed citations: [{'path': 'more_itertools/more.py', 'start': 2276, 'end': 2331}]; rejected: [{'path': 'more_itertools/more.py', 'start': 2414, 'end': 2417}]"
+      }
+    ],
+    "cached_upstream_commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+    "reproduction": {
+      "path": "tests/test_bugtrace_reproduction.py",
+      "sha256": "fa5d5a2549f7567a1ec5d8810bd6fa35934e5b8a6490988faca477e7d9f35729",
+      "origin": "BugTrace supplied reproducer; not upstream tracked content"
+    },
+    "commit": "synthetic:789ef342f920908736761dd40e045b7f8388485a07b11aca04a3740d3240ed77",
+    "baseline": {
+      "exit_code": 1,
+      "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-ymlbu_e4\nconfigfile: pyproject.toml\ncollected 2 items\n\ntests/test_bugtrace_reproduction.py FF                                   [100%]\n\n=================================== FAILURES ===================================\n______________________________ test_huge_equality ______________________________\n\n    def test_huge_equality():\n        limit = 10 ** 30\n>       assert numeric_range(0, limit, 2) == numeric_range(0, limit - 1, 2)\n\ntests/test_bugtrace_reproduction.py:8: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = numeric_range(0, 1000000000000000000000000000000, 2)\nother = numeric_range(0, 999999999999999999999999999999, 2)\n\n    def __eq__(self, other):\n        # numeric_range object equality is intended to mirror the built-in range\n        # object's equality.\n        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L499\n        if not isinstance(other, numeric_range):\n            return False\n    \n        if self is other:\n            return True\n    \n>       len_self = len(self)\nE       OverflowError: cannot fit 'int' into an index-sized integer\n\nmore_itertools/more.py:2379: OverflowError\n__________________________ test_huge_hash_and_length ___________________________\n\n    def test_huge_hash_and_length():\n        limit = 10 ** 30\n        value = numeric_range(0, limit, 2)\n>       assert hash(value) == hash(range(0, limit, 2))\n\ntests/test_bugtrace_reproduction.py:15: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = numeric_range(0, 1000000000000000000000000000000, 2)\n\n    def __hash__(self):\n        # numeric_range hashing is intended to mirror the built-in range object's\n        # hashing.\n        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L570\n>       len_self = len(self)\nE       OverflowError: cannot fit 'int' into an index-sized integer\n\nmore_itertools/more.py:2414: OverflowError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_huge_equality - OverflowErro...\nFAILED tests/test_bugtrace_reproduction.py::test_huge_hash_and_length - Overf...\n============================== 2 failed in 0.24s ===============================\nBUGTRACE_REPORT={\"collected\": 2, \"passed\": 0, \"failed\": 2, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_bugtrace_reproduction.py::test_huge_equality\", \"tests/test_bugtrace_reproduction.py::test_huge_hash_and_length\"]}\n",
+      "duration": 2.797000000005937,
+      "valid": true,
+      "report": {
+        "collected": 2,
+        "passed": 0,
+        "failed": 2,
+        "skipped": 0,
+        "errors": 0,
+        "nodeids": [
+          "tests/test_bugtrace_reproduction.py::test_huge_equality",
+          "tests/test_bugtrace_reproduction.py::test_huge_hash_and_length"
+        ]
+      },
+      "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+      "image": "bugtrace-runner:local",
+      "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+    },
+    "model_failure_context": {
+      "command": "python -m pytest tests/test_bugtrace_reproduction.py",
+      "nodeids": [
+        "tests/test_bugtrace_reproduction.py::test_huge_equality",
+        "tests/test_bugtrace_reproduction.py::test_huge_hash_and_length"
+      ],
+      "log": "uge_hash_and_length ___________________________\n\n    def test_huge_hash_and_length():\n        limit = 10 ** 30\n        value = numeric_range(0, limit, 2)\n>       assert hash(value) == hash(range(0, limit, 2))\n\ntests/test_bugtrace_reproduction.py:15: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = numeric_range(0, 1000000000000000000000000000000, 2)\n\n    def __hash__(self):\n        # numeric_range hashing is intended to mirror the built-in range object's\n        # hashing.\n        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L570\n>       len_self = len(self)\nE       OverflowError: cannot fit 'int' into an index-sized integer\n\nmore_itertools/more.py:2414: OverflowError\n=========================== short test summary info ============================\nFAILED tests/test_bugtrace_reproduction.py::test_huge_equality - OverflowErro...\nFAILED tests/test_bugtrace_reproduction.py::test_huge_hash_and_length - Overf...\n============================== 2 failed in 0.24s ==============================="
+    },
+    "regression_baseline": {
+      "exit_code": 0,
+      "log": "============================= test session starts ==============================\nplatform linux -- Python 3.10.22, pytest-8.3.5, pluggy-1.7.0\nrootdir: /tmp/bugtrace-jiyt4zne\nconfigfile: pyproject.toml\ncollected 23 items\n\ntests/test_more.py .......................                               [100%]\n\n============================== 23 passed in 0.61s ==============================\nBUGTRACE_REPORT={\"collected\": 23, \"passed\": 23, \"failed\": 0, \"skipped\": 0, \"errors\": 0, \"nodeids\": [\"tests/test_more.py::NumericRangeTests::test_arg_count\", \"tests/test_more.py::NumericRangeTests::test_bad_key\", \"tests/test_more.py::NumericRangeTests::test_basic\", \"tests/test_more.py::NumericRangeTests::test_bool\", \"tests/test_more.py::NumericRangeTests::test_contains\", \"tests/test_more.py::NumericRangeTests::test_contains_items_with_inexact_step\", \"tests/test_more.py::NumericRangeTests::test_contains_non_items_with_inexact_step\", \"tests/test_more.py::NumericRangeTests::test_count\", \"tests/test_more.py::NumericRangeTests::test_empty_reversed\", \"tests/test_more.py::NumericRangeTests::test_eq\", \"tests/test_more.py::NumericRangeTests::test_get_item_by_index\", \"tests/test_more.py::NumericRangeTests::test_get_item_by_slice\", \"tests/test_more.py::NumericRangeTests::test_index\", \"tests/test_more.py::NumericRangeTests::test_iter_twice\", \"tests/test_more.py::NumericRangeTests::test_len\", \"tests/test_more.py::NumericRangeTests::test_len_matches_iteration\", \"tests/test_more.py::NumericRangeTests::test_parent_classes\", \"tests/test_more.py::NumericRangeTests::test_pickle\", \"tests/test_more.py::NumericRangeTests::test_repr\", \"tests/test_more.py::NumericRangeTests::test_reversed\", \"tests/test_more.py::NumericRangeTests::test_reversed_datetime_limits\", \"tests/test_more.py::NumericRangeTests::test_reversed_preserves_float_values\", \"tests/test_more.py::NumericRangeTests::test_zero_step\"]}\n",
+      "duration": 2.0310000000026776,
+      "valid": true,
+      "report": {
+        "collected": 23,
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "nodeids": [
+          "tests/test_more.py::NumericRangeTests::test_arg_count",
+          "tests/test_more.py::NumericRangeTests::test_bad_key",
+          "tests/test_more.py::NumericRangeTests::test_basic",
+          "tests/test_more.py::NumericRangeTests::test_bool",
+          "tests/test_more.py::NumericRangeTests::test_contains",
+          "tests/test_more.py::NumericRangeTests::test_contains_items_with_inexact_step",
+          "tests/test_more.py::NumericRangeTests::test_contains_non_items_with_inexact_step",
+          "tests/test_more.py::NumericRangeTests::test_count",
+          "tests/test_more.py::NumericRangeTests::test_empty_reversed",
+          "tests/test_more.py::NumericRangeTests::test_eq",
+          "tests/test_more.py::NumericRangeTests::test_get_item_by_index",
+          "tests/test_more.py::NumericRangeTests::test_get_item_by_slice",
+          "tests/test_more.py::NumericRangeTests::test_index",
+          "tests/test_more.py::NumericRangeTests::test_iter_twice",
+          "tests/test_more.py::NumericRangeTests::test_len",
+          "tests/test_more.py::NumericRangeTests::test_len_matches_iteration",
+          "tests/test_more.py::NumericRangeTests::test_parent_classes",
+          "tests/test_more.py::NumericRangeTests::test_pickle",
+          "tests/test_more.py::NumericRangeTests::test_repr",
+          "tests/test_more.py::NumericRangeTests::test_reversed",
+          "tests/test_more.py::NumericRangeTests::test_reversed_datetime_limits",
+          "tests/test_more.py::NumericRangeTests::test_reversed_preserves_float_values",
+          "tests/test_more.py::NumericRangeTests::test_zero_step"
+        ]
+      },
+      "command": "python -m pytest tests/test_more.py::NumericRangeTests",
+      "image": "bugtrace-runner:local",
+      "image_id": "sha256:69665c16aaf6d91c1e1ba9e5299559adcab450e97789cb7d85316c5961ccd94d"
+    },
+    "index_warnings": [],
+    "tree": [
+      "docs/conf.py",
+      "more_itertools/__init__.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "tests/test_bugtrace_reproduction.py",
+      "tests/test_recipes.py"
+    ],
+    "minimal_context": [
+      {
+        "path": "docs/conf.py",
+        "start": 1,
+        "end": 286,
+        "symbol": "<module>",
+        "source": "#\n# more-itertools documentation build configuration file, created by\n# sphinx-quickstart on Mon Jun 25 20:42:39 2012.\n#\n# This file is execfile()d with the current directory set to its containing dir.\n#\n# Note that not all possible configuration values are present in this\n# autogenerated file.\n#\n# All configuration values have a default; values that are commented out\n# serve to show the default.\n\nimport sys\nimport os\n\n\n# If extensions (or modules to document with autodoc) are in another directory,\n# add these directories to sys.path here. If the directory is relative to the\n# documentation root, use os.path.abspath to make it absolute, like shown here.\nsys.path.insert(0, os.path.abspath('..'))\n\nimport more_itertools\n\n# -- Preprocess README.rst -----------------------------------------------------\n# We include README.rst from the root directory. It has absolute links\n# to readthedocs.io for display on github.com, but those links can be\n# relative when being built for Sphinx.\n\nwith open('../README.rst') as source:\n    readme_file = source.readlines()\n\nbuild_dir = '_build'\nos.makedirs(build_dir, exist_ok=True)\n\nrtd_path = 'https://more-itertools.readthedocs.io/en/stable/'\ntable_width = 200\nin_table = False\nwith open(os.path.join('.', build_dir, 'README.pprst'), 'w') as target:\n    for line in readme_file:\n        old_len = len(line)\n        if line.startswith('|') and line.endswith('|\\n'):  # Inside table\n            line = line.replace(rtd_path, '').rstrip(' |\\n')\n            spaces = ' ' * (table_width - len(line) - 1)\n            line = f'{line}{spaces}|\\n'\n\n        target.write(line)\n\n# -- General configuration -----------------------------------------------------\n\n# If your documentation needs a minimal Sphinx version, state it here.\n# needs_sphinx = '1.0'\n\n# Add any Sphinx extension module names here, as strings. They can be extensions\n# coming with Sphinx (named 'sphinx.ext.*') or your custom ones.\nextensions = ['sphinx.ext.autodoc', 'sphinx.ext.viewcode']\n\n# Add any paths that contain templates here, relative to this directory.\ntemplates_path = ['_templates']\n\n# The suffix of source filenames.\nsource_suffix = '.rst'\n\n# The encoding of source files.\n# source_encoding = 'utf-8-sig'\n\n# The master toctree document.\nmaster_doc = 'toctree'\n\n# General information about the project.\nproject = 'more-itertools'\ncopyright = '2012, Erik Rose'\n\n# The version info for the project you're documenting, acts as replacement for\n# |version| and |release|, also used in various other places throughout the\n# built documents.\n#\n# The short X.Y version.\nversion = more_itertools.__version__\n# The full version, including alpha/beta/rc tags.\nrelease = version\n\n# The language for content autogenerated by Sphinx. Refer to documentation\n# for a list of supported languages.\n# language = None\n\n# There are two options for replacing |today|: either, you set today to some\n# non-false value, then it is used:\n# today = ''\n# Else, today_fmt is used as the format for a strftime call.\n# today_fmt = '%B %d, %Y'\n\n# List of patterns, relative to source directory, that match files and\n# directories to ignore when looking for source files.\nexclude_patterns = [build_dir]\n\n# The reST default role (used for this markup: `text`) to use for all documents.\n# default_role = None\n\n# If true, '()' will be appended to :func: etc. cross-reference text.\n# add_function_parentheses = True\n\n# If true, the current module name will be prepended to all description\n# unit titles (such as .. function::).\n# add_module_names = True\n\n# If true, sectionauthor and moduleauthor directives will be shown in the\n# output. They are ignored by default.\n# show_authors = False\n\n# The name of the Pygments (syntax highlighting) style to use.\npygments_style = 'sphinx'\n\n# Pygments syntax highlighting theme when browser or user has chosen dark mode.\n# Setting is specific to furo HTML theme.\npygments_dark_style = \"monokai\"\n\n# A list of ignored prefixes for module index sorting.\n# modindex_common_prefix = []\n\n\n# -- Options for HTML output ---------------------------------------------------\n\n# The theme to use for HTML and HTML Help pages.  See the documentation for\n# a list of builtin themes.\nhtml_theme = 'furo'\n\n# Theme options are theme-specific and customize the look and feel of a theme\n# further.  For a list of options available for each theme, see the\n# documentation.\n# html_theme_options = {}\n\n# The name for this set of Sphinx documents.  If None, it defaults to\n# \"<project> v<release> documentation\".\n# html_title = None\n\n# A shorter title for the navigation bar.  Default is the same as html_title.\n# html_short_title = None\n\n# The name of an image file (relative to this directory) to place at the top\n# of the sidebar.\n# html_logo = None\n\n# The name of an image file (within the static path) to use as favicon of the\n# docs.  This file should be a Windows icon file (.ico) being 16x16 or 32x32\n# pixels large.\n# html_favicon = None\n\n# Add any paths that contain custom static files (such as style sheets) here,\n# relative to this directory. They are copied after the builtin static files,\n# so a file named \"default.css\" will overwrite the builtin \"default.css\".\nhtml_static_path = ['_static']\n\nhtml_css_files = [\"_static/theme_overrides.css\"]\n\n# If not '', a 'Last updated on:' timestamp is inserted at every page bottom,\n# using the given strftime format.\n# html_last_updated_fmt = '%b %d, %Y'\n\n# If true, SmartyPants will be used to convert quotes and dashes to\n# typographically correct entities.\n# html_use_smartypants = True\n\n# Custom sidebar templates, maps document names to template names.\n# html_sidebars = {}\n\n# Additional templates that should be rendered to pages, maps page names to\n# template names.\n# html_additional_pages = {}\n\n# If false, no module index is generated.\n# html_domain_indices = True\n\n# If false, no index is generated.\n# html_use_index = True\n\n# If true, the index is split into individual pages for each letter.\n# html_split_index = False\n\n# If true, links to the reST sources are added to the pages.\n# html_show_sourcelink = True\n\n# If true, \"Created using Sphinx\" is shown in the HTML footer. Default is True.\n# html_show_sphinx = True\n\n# If true, \"(C) Copyright ...\" is shown in the HTML footer. Default is True.\n# html_show_copyright = True\n\n# If true, an OpenSearch description file will be output, and all pages will\n# contain a <link> tag referring to it.  The value of this option must be the\n# base URL from which the finished HTML is served.\n# html_use_opensearch = ''\n\n# This is the file name suffix for HTML files (e.g. \".xhtml\").\n# html_file_suffix = None\n\n# Output file base name for HTML help builder.\nhtmlhelp_basename = 'more-itertoolsdoc'\n\n\n# -- Options for LaTeX output --------------------------------------------------\n\nlatex_elements = {\n    # The paper size ('letterpaper' or 'a4paper').\n    #'papersize': 'letterpaper',\n    # The font size ('10pt', '11pt' or '12pt').\n    #'pointsize': '10pt',\n    # Additional stuff for the LaTeX preamble.\n    #'preamble': '',\n}\n\n# Grouping the document tree into LaTeX files. List of tuples\n# (source start file, target name, title, author, documentclass [howto/manual]).\nlatex_documents = [\n    (\n        'index',\n        'more-itertools.tex',\n        'more-itertools Documentation',\n        'Erik Rose',\n        'manual',\n    ),\n]\n\n# The name of an image file (relative to this directory) to place at the top of\n# the title page.\n# latex_logo = None\n\n# For \"manual\" documents, if this is true, then toplevel headings are parts,\n# not chapters.\n# latex_use_parts = False\n\n# If true, show page references after internal links.\n# latex_show_pagerefs = False\n\n# If true, show URL addresses after external links.\n# latex_show_urls = False\n\n# Documents to append as an appendix to all manuals.\n# latex_appendices = []\n\n# If false, no module index is generated.\n# latex_domain_indices = True\n\n\n# -- Options for manual page output --------------------------------------------\n\n# One entry per manual page. List of tuples\n# (source start file, name, description, authors, manual section).\nman_pages = [\n    (\n        'index',\n        'more-itertools',\n        'more-itertools Documentation',\n        ['Erik Rose'],\n        1,\n    )\n]\n\n# If true, show URL addresses after external links.\n# man_show_urls = False\n\n\n# -- Options for Texinfo output ------------------------------------------------\n\n# Grouping the document tree into Texinfo files. List of tuples\n# (source start file, target name, title, author,\n#  dir menu entry, description, category)\ntexinfo_documents = [\n    (\n        'index',\n        'more-itertools',\n        'more-itertools Documentation',\n        'Erik Rose',\n        'more-itertools',\n        'One line description of project.',\n        'Miscellaneous',\n    ),\n]\n\n# Documents to append as an appendix to all manuals.\n# texinfo_appendices = []\n\n# If false, no module index is generated.\n# texinfo_domain_indices = True\n\n# How to display URL addresses: 'footnote', 'no', or 'inline'.\n# texinfo_show_urls = 'footnote'",
+        "imports": [
+          "import sys",
+          "import os",
+          "import more_itertools"
+        ],
+        "is_test": false
+      }
+    ],
+    "attempts": [
+      {
+        "number": 1,
+        "outcome": "invalid_patch_or_evidence",
+        "error": "Replacement must match exactly once (more_itertools/more.py: found 2 matches)",
+        "edits": [
+          {
+            "path": "more_itertools/more.py",
+            "old": "        len_self = len(self)\n",
+            "new": "        len_self = len(self) if len(self) <= maxsize else None\n"
+          }
+        ]
+      }
+    ],
+    "retry_count": 1,
+    "model_usage_recorded": true,
+    "category": "MODEL_OUTPUT_INVALID",
+    "message": "Ollama returned invalid or empty structured output",
+    "duration": 220.88999999999942,
+    "finished_at": "2026-12-04T08:20:31.806172+00:00"
+  },
+  "events": [
+    {
+      "timestamp": "2026-12-04T08:16:50.939049+00:00",
+      "stage": "prepare_repository",
+      "status": "running",
+      "id": 1
+    },
+    {
+      "timestamp": "2026-12-04T08:16:51.425301+00:00",
+      "stage": "prepare_repository",
+      "status": "complete",
+      "duration": 0.46899999999732245,
+      "id": 2
+    },
+    {
+      "timestamp": "2026-12-04T08:16:51.440622+00:00",
+      "stage": "reproduce_failure",
+      "status": "running",
+      "id": 3
+    },
+    {
+      "timestamp": "2026-12-04T08:16:54.769263+00:00",
+      "stage": "reproduce_failure",
+      "status": "complete",
+      "duration": 3.327999999994063,
+      "id": 4
+    },
+    {
+      "timestamp": "2026-12-04T08:16:54.774174+00:00",
+      "stage": "baseline_regression_tests",
+      "status": "running",
+      "id": 5
+    },
+    {
+      "timestamp": "2026-12-04T08:16:57.156045+00:00",
+      "stage": "baseline_regression_tests",
+      "status": "complete",
+      "duration": 2.375,
+      "id": 6
+    },
+    {
+      "timestamp": "2026-12-04T08:16:57.168291+00:00",
+      "stage": "index_python",
+      "status": "running",
+      "id": 7
+    },
+    {
+      "timestamp": "2026-12-04T08:16:57.481978+00:00",
+      "stage": "index_python",
+      "status": "complete",
+      "duration": 0.3120000000053551,
+      "id": 8
+    },
+    {
+      "timestamp": "2026-12-04T08:16:57.503003+00:00",
+      "stage": "retrieve_evidence",
+      "status": "running",
+      "id": 9
+    },
+    {
+      "timestamp": "2026-12-04T08:16:57.635823+00:00",
+      "stage": "retrieve_evidence",
+      "status": "complete",
+      "duration": 0.125,
+      "id": 10
+    },
+    {
+      "timestamp": "2026-12-04T08:16:57.653235+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "running",
+      "id": 11
+    },
+    {
+      "timestamp": "2026-12-04T08:18:59.724896+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "complete",
+      "duration": 122.06200000000536,
+      "id": 12
+    },
+    {
+      "timestamp": "2026-12-04T08:18:59.743695+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "running",
+      "id": 13
+    },
+    {
+      "timestamp": "2026-12-04T08:20:31.794338+00:00",
+      "stage": "diagnose_and_generate_patch",
+      "status": "failed",
+      "duration": 92.04700000000594,
+      "id": 14
+    },
+    {
+      "timestamp": "2026-12-04T08:20:31.806172+00:00",
+      "stage": "finalize",
+      "status": "failed",
+      "category": "MODEL_OUTPUT_INVALID",
+      "duration": 220.88999999999942,
+      "id": 15
+    }
+  ]
+}

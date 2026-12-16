@@ -1,0 +1,11 @@
+{
+  "id": "more-itertools-falsy-exception",
+  "role": "fresh release evaluation, selected before generation",
+  "url": "https://github.com/more-itertools/more-itertools",
+  "buggy_commit": "4ebeea3e569388911a0bec740092f3cf996d79f3",
+  "fixed_commit": "b2f3aff7633057d234ec9186c18a53f4df306d08",
+  "provenance": "https://github.com/more-itertools/more-itertools/pull/1279",
+  "issue": "one and only ignore a custom exception instance when its boolean value is false. Raise the same provided instance for one on empty input and for one or only on multiple items. Keep default exceptions and ordinary behavior intact.",
+  "test_command": "python -m pytest tests/test_bugtrace_reproduction.py",
+  "regression_command": "python -m pytest tests/test_more.py::OneTests tests/test_more.py::OnlyTests"
+}

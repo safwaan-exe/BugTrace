@@ -1,6 +1,6 @@
 import re
 from enum import Enum
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from .config import settings
 
 BUILTIN_CASES = frozenset(
@@ -87,14 +87,26 @@ class Hypothesis(BaseModel):
 
 
 class Edit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     path: str
     old: str = Field(min_length=1, max_length=20000)
     new: str = Field(max_length=20000)
 
 
+class ScopedEdit(Edit):
+    start: int = Field(ge=1, description="First line of the edit span within supplied evidence, inclusive")
+    end: int = Field(ge=1, description="Last line of the edit span within supplied evidence, inclusive")
+
+
 class Proposal(BaseModel):
     hypotheses: list[Hypothesis] = Field(min_length=1, max_length=5)
-    edits: list[Edit] = Field(min_length=1, max_length=5)
+    edits: list[ScopedEdit] = Field(min_length=1, max_length=5)
+
+
+class RecordedProposal(BaseModel):
+    hypotheses: list[Hypothesis] = Field(min_length=1, max_length=5)
+    edits: list[ScopedEdit | Edit] = Field(min_length=1, max_length=5)
 
 
 class BenchmarkRequest(BaseModel):

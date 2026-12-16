@@ -1,10 +1,39 @@
 # BugTrace
 
-Find the cause. Verify the fix.
+BugTrace investigates Python bugs, proposes small source patches, and runs tests
+in Docker before a reviewer can approve patch export. The Next.js workspace
+shows the source excerpts, diagnosis, patch, and test results. The FastAPI
+engine runs LangGraph and Ollama locally.
 
-A local-first Python debugging engine with an inspectable web workspace. The
-public demo replays a recorded local model and Docker repair, and does not require the engine. Repository
-tests run only in restricted Docker containers; Ollama inference stays local.
+**Start with the recorded demo.** Run `npm ci` and `npm run dev`, then open
+[the demo](http://localhost:3000/demo/). You can review a real recorded Ollama
+repair and its Docker test results without starting the engine.
+
+![Recorded repair workspace with source, diagnosis, and patch](docs/images/demo-desktop.png)
+
+```mermaid
+flowchart LR
+    A[Bug report and pinned repository] --> B[Retrieve Python source spans]
+    B --> C[Ollama diagnosis and scoped edit]
+    C --> D[Docker reproducer and regression tests]
+    D -->|Failure feedback| C
+    D -->|Pass| E[Review and approve patch export]
+```
+
+| Evaluation | Recorded result |
+| --- | --- |
+| Seeded end-to-end repair | A local Ollama patch passed its failing test and regression tests in Docker. |
+| Held-out file localization | The default ranker found the target file at Top 1 on 5/6 and Top 5 on 6/6 SWE-bench Lite cases. The optional BM25 + FAISS ranker scored 3/6 and 5/6. [Results](benchmarks/results/2026-12-04-swe-lite-hybrid-held-out/results.json) |
+| Paired upstream repair baseline | Pure BM25 and the default ranker each verified 0/3 pinned `more-itertools` cases with the same model, retry budget, and Docker runner. [Failure analysis](benchmarks/results/2026-12-04-ranker-repairs/REPORT.md) |
+| Release repair replay | The updated pipeline verified **0/3 known cases and 0/2 fresh cases** with the default ranker. All five pinned `more-itertools` cases passed their buggy and fixed control checks. Two known cases reached Docker candidate verification. [Release report](benchmarks/results/2026-12-16-release-repairs/REPORT.md) |
+
+The localization sample measures whether BugTrace finds the right file. The
+repair benchmark measures whether its generated patch passes the reproducer and
+regression tests. The Docker runner currently targets Python repositories whose
+tests work with the standard library and pytest available in the runner image.
+
+[Architecture](docs/ARCHITECTURE.md) · [Benchmark methodology](benchmarks/README.md) ·
+[Live setup](docs/TESTING.md)
 
 ## Run locally (PowerShell)
 
@@ -113,8 +142,6 @@ browser local-network policies can still require using the local frontend.
 - [Benchmark methodology and denominators](benchmarks/README.md)
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Actual verification and outstanding work](docs/BUILD_STATUS.md)
-
-![Recorded repair workspace](docs/images/demo-desktop.png)
 
 To run the included case live, connect the engine in `/workspace`, select an
 installed model, and click **Run included example**. This uses the real model,

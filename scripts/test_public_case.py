@@ -32,6 +32,8 @@ def main():
             "more-itertools-chunked-even",
             "more-itertools-ichunked",
             "more-itertools-numeric-range",
+            "more-itertools-split-empty",
+            "more-itertools-falsy-exception",
         ],
     )
     parser.add_argument("--output", type=Path, required=True, help="New output directory, never overwritten")
@@ -39,6 +41,7 @@ def main():
     parser.add_argument("--context", type=int, default=4096)
     parser.add_argument("--max-tokens", type=int, default=1024)
     parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--attempts", type=int, choices=(1, 2, 3), default=2)
     args = parser.parse_args()
     source = Path(__file__).resolve().parents[1] / "benchmarks/upstream" / args.case
     case = json.loads((source / "case.json").read_text(encoding="utf-8"))
@@ -52,6 +55,7 @@ def main():
         context=args.context,
         max_tokens=args.max_tokens,
         timeout=args.timeout,
+        attempts=args.attempts,
         reproducer_sha256=hashlib.sha256((source / "reproduce.py").read_bytes()).hexdigest(),
         runner_image_id=subprocess.run(
             ["docker", "image", "inspect", "--format", "{{.Id}}", "bugtrace-runner:local"],
@@ -119,6 +123,7 @@ def main():
         context=args.context,
         max_tokens=args.max_tokens,
         timeout=args.timeout,
+        attempts=args.attempts,
     )
     store = Store(settings.data)
     rid = uuid.uuid4().hex

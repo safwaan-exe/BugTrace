@@ -1,0 +1,607 @@
+{
+  "case_count": 3,
+  "retrieval_sha256": "52216644f782caafda7d376da7db144f72b6b9b4bd7c9401c3575b91523f5d89",
+  "summary": {
+    "bm25": {
+      "file_hit_count_at_k": {
+        "1": 3,
+        "5": 3,
+        "10": 3
+      },
+      "file_mrr": 1.0,
+      "all_target_lines_hit_count_at_k": {
+        "1": 1,
+        "5": 2,
+        "10": 2
+      }
+    },
+    "current": {
+      "file_hit_count_at_k": {
+        "1": 3,
+        "5": 3,
+        "10": 3
+      },
+      "file_mrr": 1.0,
+      "all_target_lines_hit_count_at_k": {
+        "1": 2,
+        "5": 3,
+        "10": 3
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "more-itertools-chunked-even",
+      "commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+      "issue": "chunked_even must validate its chunk size. With n=0 it should yield no chunks without consuming the source iterator, including nonempty input. With n<0 it must raise ValueError with message 'n must be at least 0' before consuming input. Positive sizes should retain the existing balancing behavior.",
+      "target_file": "more_itertools/more.py",
+      "target_lines": [
+        4629
+      ],
+      "indexed_chunks": 507,
+      "parse_errors": [],
+      "rankings": {
+        "bm25": {
+          "file_rank": 1,
+          "line_chunk_ranks": [
+            4
+          ],
+          "top_chunks": [
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "chunked",
+              "start": 215,
+              "end": 250,
+              "score": 54.1012,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "ichunked",
+              "start": 3703,
+              "end": 3734,
+              "score": 47.8667,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "side_effect",
+              "start": 1471,
+              "end": 1529,
+              "score": 47.0445,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "chunked_even",
+              "start": 4617,
+              "end": 4664,
+              "score": 46.2,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "windowed_complete",
+              "start": 4219,
+              "end": 4256,
+              "score": 45.702,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "locate",
+              "start": 2552,
+              "end": 2602,
+              "score": 42.9151,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "strictly_n",
+              "start": 677,
+              "end": 749,
+              "score": 41.5019,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "padded",
+              "start": 1782,
+              "end": 1824,
+              "score": 41.3825,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "sliced",
+              "start": 1532,
+              "end": 1566,
+              "score": 41.2633,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/recipes.py",
+              "symbol": "_batched",
+              "start": 932,
+              "end": 949,
+              "score": 37.7628,
+              "method": "BM25"
+            }
+          ]
+        },
+        "current": {
+          "file_rank": 1,
+          "line_chunk_ranks": [
+            1
+          ],
+          "top_chunks": [
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "chunked_even",
+              "start": 4617,
+              "end": 4664,
+              "score": 58.2,
+              "method": "BM25, exact symbol"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "chunked",
+              "start": 215,
+              "end": 250,
+              "score": 54.1012,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "ichunked",
+              "start": 3703,
+              "end": 3734,
+              "score": 47.8667,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "side_effect",
+              "start": 1471,
+              "end": 1529,
+              "score": 47.0445,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "windowed_complete",
+              "start": 4219,
+              "end": 4256,
+              "score": 45.702,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "locate",
+              "start": 2552,
+              "end": 2602,
+              "score": 42.9151,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "strictly_n",
+              "start": 677,
+              "end": 749,
+              "score": 41.5019,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "padded",
+              "start": 1782,
+              "end": 1824,
+              "score": 41.3825,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "sliced",
+              "start": 1532,
+              "end": 1566,
+              "score": 41.2633,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/recipes.py",
+              "symbol": "_batched",
+              "start": 932,
+              "end": 949,
+              "score": 37.7628,
+              "method": "BM25"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "more-itertools-ichunked",
+      "commit": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+      "issue": "ichunked should agree with chunked for zero and negative chunk sizes. For a nonempty iterator and n=0, it must yield nothing and leave the iterator unconsumed. A negative n must raise ValueError with message 'n must be at least 0' before reading input. Preserve normal positive-size and n=None behavior.",
+      "target_file": "more_itertools/more.py",
+      "target_lines": [
+        3720
+      ],
+      "indexed_chunks": 510,
+      "parse_errors": [],
+      "rankings": {
+        "bm25": {
+          "file_rank": 1,
+          "line_chunk_ranks": [
+            29
+          ],
+          "top_chunks": [
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "chunked",
+              "start": 215,
+              "end": 250,
+              "score": 66.9215,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "windowed_complete",
+              "start": 4211,
+              "end": 4248,
+              "score": 52.937,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "extract",
+              "start": 5413,
+              "end": 5442,
+              "score": 52.3145,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "_islice_helper",
+              "start": 2719,
+              "end": 2827,
+              "score": 50.6366,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "sliced",
+              "start": 1529,
+              "end": 1563,
+              "score": 49.4646,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/recipes.py",
+              "symbol": "_batched",
+              "start": 942,
+              "end": 959,
+              "score": 49.314,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "side_effect",
+              "start": 1468,
+              "end": 1526,
+              "score": 49.1892,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "padded",
+              "start": 1779,
+              "end": 1821,
+              "score": 48.7403,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/recipes.py",
+              "symbol": "tail",
+              "start": 147,
+              "end": 163,
+              "score": 48.2579,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "strictly_n",
+              "start": 677,
+              "end": 749,
+              "score": 44.9212,
+              "method": "BM25"
+            }
+          ]
+        },
+        "current": {
+          "file_rank": 1,
+          "line_chunk_ranks": [
+            2
+          ],
+          "top_chunks": [
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "chunked",
+              "start": 215,
+              "end": 250,
+              "score": 78.9215,
+              "method": "BM25, exact symbol"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "ichunked",
+              "start": 3700,
+              "end": 3726,
+              "score": 46.9805,
+              "method": "BM25, exact symbol"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "windowed_complete",
+              "start": 4211,
+              "end": 4248,
+              "score": 52.937,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "extract",
+              "start": 5413,
+              "end": 5442,
+              "score": 52.3145,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "_islice_helper",
+              "start": 2719,
+              "end": 2827,
+              "score": 50.6366,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "sliced",
+              "start": 1529,
+              "end": 1563,
+              "score": 49.4646,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/recipes.py",
+              "symbol": "_batched",
+              "start": 942,
+              "end": 959,
+              "score": 49.314,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "side_effect",
+              "start": 1468,
+              "end": 1526,
+              "score": 49.1892,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "padded",
+              "start": 1779,
+              "end": 1821,
+              "score": 48.7403,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/recipes.py",
+              "symbol": "tail",
+              "start": 147,
+              "end": 163,
+              "score": 48.2579,
+              "method": "BM25"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "more-itertools-numeric-range",
+      "commit": "08dca284ba5446a026afdc34067b658f9da989eb",
+      "issue": "numeric_range.__eq__ and numeric_range.__hash__ raise OverflowError for ranges whose element count exceeds sys.maxsize. Equality between distinct equivalent huge ranges should succeed and hashing should agree with the equivalent builtin range. Keep len() raising OverflowError for huge ranges and preserve ordinary and empty range semantics. Do not materialize the range.",
+      "target_file": "more_itertools/more.py",
+      "target_lines": [
+        2379,
+        2380,
+        2414
+      ],
+      "indexed_chunks": 507,
+      "parse_errors": [],
+      "rankings": {
+        "bm25": {
+          "file_rank": 1,
+          "line_chunk_ranks": [
+            1,
+            1,
+            1
+          ],
+          "top_chunks": [
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "numeric_range",
+              "start": 2276,
+              "end": 2512,
+              "score": 48.4795,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "__hash__",
+              "start": 2410,
+              "end": 2419,
+              "score": 42.2144,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "__eq__",
+              "start": 2369,
+              "end": 2392,
+              "score": 40.6038,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "_index_near",
+              "start": 2492,
+              "end": 2505,
+              "score": 35.5199,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "product_index",
+              "start": 4456,
+              "end": 4483,
+              "score": 32.0623,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/recipes.py",
+              "symbol": "running_statistics",
+              "start": 1571,
+              "end": 1597,
+              "score": 30.9041,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "distinct_permutations",
+              "start": 764,
+              "end": 914,
+              "score": 30.2748,
+              "method": "BM25"
+            },
+            {
+              "path": "tests/test_recipes.py",
+              "symbol": "test_basics",
+              "start": 686,
+              "end": 708,
+              "score": 30.0035,
+              "method": "BM25"
+            },
+            {
+              "path": "tests/test_recipes.py",
+              "symbol": "TestRandomDerangement",
+              "start": 685,
+              "end": 708,
+              "score": 29.3195,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "combination_with_replacement_index",
+              "start": 4528,
+              "end": 4568,
+              "score": 29.1109,
+              "method": "BM25"
+            }
+          ]
+        },
+        "current": {
+          "file_rank": 1,
+          "line_chunk_ranks": [
+            1,
+            1,
+            1
+          ],
+          "top_chunks": [
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "numeric_range",
+              "start": 2276,
+              "end": 2512,
+              "score": 60.4795,
+              "method": "BM25, exact symbol"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "__hash__",
+              "start": 2410,
+              "end": 2419,
+              "score": 54.2144,
+              "method": "BM25, exact symbol"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "__eq__",
+              "start": 2369,
+              "end": 2392,
+              "score": 52.6038,
+              "method": "BM25, exact symbol"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "count",
+              "start": 2477,
+              "end": 2478,
+              "score": 16.9454,
+              "method": "BM25, exact symbol"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "_index_near",
+              "start": 2492,
+              "end": 2505,
+              "score": 35.5199,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "product_index",
+              "start": 4456,
+              "end": 4483,
+              "score": 32.0623,
+              "method": "BM25"
+            },
+            {
+              "path": "tests/test_recipes.py",
+              "symbol": "TestRandomDerangement",
+              "start": 685,
+              "end": 708,
+              "score": 31.3195,
+              "method": "BM25, related test"
+            },
+            {
+              "path": "more_itertools/recipes.py",
+              "symbol": "running_statistics",
+              "start": 1571,
+              "end": 1597,
+              "score": 30.9041,
+              "method": "BM25"
+            },
+            {
+              "path": "more_itertools/more.py",
+              "symbol": "distinct_permutations",
+              "start": 764,
+              "end": 914,
+              "score": 30.2748,
+              "method": "BM25"
+            },
+            {
+              "path": "tests/test_recipes.py",
+              "symbol": "test_basics",
+              "start": 686,
+              "end": 708,
+              "score": 30.0035,
+              "method": "BM25"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

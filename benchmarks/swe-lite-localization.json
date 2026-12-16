@@ -1,0 +1,88 @@
+{
+  "dataset": "princeton-nlp/SWE-bench_Lite",
+  "split": "dev",
+  "selection": "Retain the three previously measured cases for development. For each repository, select the lowest numeric issue ID among remaining dev rows whose reference patch changes exactly one Python file. Exclude these held-out cases from tuning.",
+  "cases": [
+    {
+      "instance": "sqlfluff__sqlfluff-1625",
+      "repo": "sqlfluff/sqlfluff",
+      "base_commit": "14e1a23a3166b9a645a16de96f694c77a5d4abb7",
+      "target_file": "src/sqlfluff/rules/L031.py",
+      "issue_sha256": "b432eac46f954607134de8cfc01853cf90d6dd23f7c83676974ac4b5559489f9",
+      "patch_sha256": "c4f4aae4fd314580af9a3ee5bbf9f4c2819df1cbc94317bbe18eefcf84ffc86f",
+      "partition": "development"
+    },
+    {
+      "instance": "marshmallow-code__marshmallow-1359",
+      "repo": "marshmallow-code/marshmallow",
+      "base_commit": "b40a0f4e33823e6d0f341f7e8684e359a99060d1",
+      "target_file": "src/marshmallow/fields.py",
+      "issue_sha256": "e4caac19c9afeacc3d0660b41106012bca605a2f90ebb4756e7cc3be9b15b062",
+      "patch_sha256": "52c912ac74251dff9c92792f2ab2835f2ddfa9952062aa8eb4d2bf3b236167ee",
+      "partition": "development"
+    },
+    {
+      "instance": "pvlib__pvlib-python-1707",
+      "repo": "pvlib/pvlib-python",
+      "base_commit": "40e9e978c170bdde4eeee1547729417665dbc34c",
+      "target_file": "pvlib/iam.py",
+      "issue_sha256": "7c02516a72352ed042e9a91acdf852617b5ed76813b5bf01dd7be21354d08ee5",
+      "patch_sha256": "e59ef7e4f9d4b98262066347448800074334e4a27810c65b1686e0e10f2e4917",
+      "partition": "development"
+    },
+    {
+      "instance": "marshmallow-code__marshmallow-1343",
+      "repo": "marshmallow-code/marshmallow",
+      "base_commit": "2be2d83a1a9a6d3d9b85804f3ab545cecc409bb0",
+      "target_file": "src/marshmallow/schema.py",
+      "issue_sha256": "80804e297cb80ecd785d28f627d865e6326170be2c8a42d4ec95f6dfe9712190",
+      "patch_sha256": "fb93d3650801b4da32dce01c6f7cc72194236aa7445189dd5edfb9d5081d3ecf",
+      "partition": "held_out"
+    },
+    {
+      "instance": "pvlib__pvlib-python-1072",
+      "repo": "pvlib/pvlib-python",
+      "base_commit": "04a523fafbd61bc2e49420963b84ed8e2bd1b3cf",
+      "target_file": "pvlib/temperature.py",
+      "issue_sha256": "f07d27d56ebb8157d446fe705e1e4c61fc9de31cffb1ebddc2d0b4d1baadc254",
+      "patch_sha256": "d18c3f99799433eb709ff9c4153b1d5e846e487d3a2b25443b64dfd1b4b35bcd",
+      "partition": "held_out"
+    },
+    {
+      "instance": "pydicom__pydicom-901",
+      "repo": "pydicom/pydicom",
+      "base_commit": "3746878d8edf1cbda6fbcf35eec69f9ba79301ca",
+      "target_file": "pydicom/config.py",
+      "issue_sha256": "dd82fd5840430c753ded7ca386c89ce41df5b620b389ad2860cc15fd5f177931",
+      "patch_sha256": "2ccf2ce8d4191710b1132cc14cb13fb078b4e90d9f81bef0d7f478d4938029db",
+      "partition": "held_out"
+    },
+    {
+      "instance": "pylint-dev__astroid-1196",
+      "repo": "pylint-dev/astroid",
+      "base_commit": "39c2a9805970ca57093d32bbaf0e6a63e05041d8",
+      "target_file": "astroid/nodes/node_classes.py",
+      "issue_sha256": "376282b578b02c1b6c4b3f9205c4129d0f4ab421969a9e21717a9fa3b7f15d9a",
+      "patch_sha256": "7b792b116c841e5efe20500b3362fc08213a9531ab04c8d1901526c1735b2330",
+      "partition": "held_out"
+    },
+    {
+      "instance": "pyvista__pyvista-4315",
+      "repo": "pyvista/pyvista",
+      "base_commit": "db6ee8dd4a747b8864caae36c5d05883976a3ae5",
+      "target_file": "pyvista/core/grid.py",
+      "issue_sha256": "78f783a4723d553591943dd5e8790ce1fddff838e900e15d9aeedc249b2ff163",
+      "patch_sha256": "37217f09e7e0ac51841b398c749356ee7b3939f0a9d0e5601a700ee443a8caac",
+      "partition": "held_out"
+    },
+    {
+      "instance": "sqlfluff__sqlfluff-1517",
+      "repo": "sqlfluff/sqlfluff",
+      "base_commit": "304a197829f98e7425a46d872ada73176137e5ae",
+      "target_file": "src/sqlfluff/core/parser/helpers.py",
+      "issue_sha256": "3cf151b6d14abeaed7c23424b8f9b6dc1d7b6504ceff4f95d7cd9312d86e0bcd",
+      "patch_sha256": "620c5ea3010809b75cc85260a5e43da5565bcd93892b95cc3e913fa3af6e5e17",
+      "partition": "held_out"
+    }
+  ]
+}

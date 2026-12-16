@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 from backend.app.config import Settings
-from backend.app.schemas import RepositoryRequest, RunRequest, Edit, Proposal
+from backend.app.schemas import RepositoryRequest, RunRequest, Edit, Proposal, ScopedEdit
 from backend.app.repository import safe_path, EngineError
 from backend.app.retrieval import index, retrieve
 from backend.app.patching import validate_edits, validate_evidence, test_integrity as integrity
@@ -124,6 +124,8 @@ def proposal():
             "edits": [
                 {
                     "path": "logic.py",
+                    "start": 1,
+                    "end": 2,
                     "old": "return list(range(start, end))",
                     "new": "return list(range(start, end + 1))",
                 }
@@ -136,6 +138,30 @@ def test_evidence():
     validate_evidence(proposal(), [{"path": "logic.py", "start": 1, "end": 2}])
     with pytest.raises(ValueError):
         validate_evidence(proposal(), [{"path": "logic.py", "start": 2, "end": 2}])
+
+
+def test_scoped_edit_changes_only_the_cited_function(tmp_path):
+    source = "def first():\n    return 1\n\ndef second():\n    return 1\n"
+    (tmp_path / "logic.py").write_text(source)
+    edit = ScopedEdit(path="logic.py", start=4, end=5, old="return 1", new="return 2")
+    changes, _ = validate_edits(tmp_path, [edit])
+    assert changes[0][2] == "def first():\n    return 1\n\ndef second():\n    return 2\n"
+    with pytest.raises(ValueError, match="exactly once"):
+        validate_edits(tmp_path, [edit.model_copy(update={"start": 1})])
+    with pytest.raises(ValueError, match="exactly once"):
+        validate_edits(tmp_path, [edit.model_copy(update={"old": "def first()"})])
+    with pytest.raises(ValueError, match="exactly once"):
+        validate_edits(tmp_path, [edit.model_copy(update={"end": 4, "old": "def second():\n    return 1"})])
+
+
+def test_edit_must_stay_within_one_span_in_the_model_prompt():
+    result = proposal()
+    evidence = [{"path": "logic.py", "start": 1, "end": 2}]
+    result.edits[0].end = 1
+    validate_evidence(result, evidence)
+    result.edits[0].end = 3
+    with pytest.raises(ValueError, match="within one supplied source span"):
+        validate_evidence(result, evidence)
 
 
 def test_metrics():
@@ -206,7 +232,14 @@ def test_model_unavailable(monkeypatch):
         model.generate(request, [])
 
 
-@pytest.mark.parametrize("repair,expected", [(True, "VERIFIED_FIX"), (False, "RETRY_BUDGET_EXHAUSTED")])
+@pytest.mark.parametrize(
+    "repair,expected",
+    [
+        (True, "VERIFIED_FIX"),
+        (False, "RETRY_BUDGET_EXHAUSTED"),
+        ("regression_then_failure", "RETRY_BUDGET_EXHAUSTED"),
+    ],
+)
 def test_graph_with_mocked_model_and_container(tmp_path, monkeypatch, repair, expected):
     monkeypatch.setattr(workflow.settings, "data", tmp_path)
     store = Store(tmp_path)
@@ -225,17 +258,26 @@ def test_graph_with_mocked_model_and_container(tmp_path, monkeypatch, repair, ex
 
     def generate(*args):
         prompts.append(args)
-        return proposal(), {"input_tokens": 10, "output_tokens": 20}
+        candidate = proposal()
+        if repair == "regression_then_failure" and len(prompts) == 2:
+            candidate.edits[0].new = "return []"
+        return candidate, {"input_tokens": 10, "output_tokens": 20}
 
     monkeypatch.setattr(workflow.model, "generate", generate)
 
     def fake_tests(root, cmd, cancel):
         calls.append(cmd)
         fail = root.name == "original" or not repair
+        if repair == "regression_then_failure":
+            fail = root.name != "candidate-0" or cmd == request.regression_command
         return {
             "valid": True,
             "exit_code": 1 if fail else 0,
-            "log": "mocked test output",
+            "log": (
+                "E       assert 1 == 2\nFAILED tests/test_logic.py::test_failure - assert 1 == 2"
+                if fail
+                else "1 passed"
+            ),
             "duration": 0.1,
             "report": {
                 "collected": 1,
@@ -249,13 +291,29 @@ def test_graph_with_mocked_model_and_container(tmp_path, monkeypatch, repair, ex
     Engine(store).execute("run", Path("benchmarks/fixtures/boundary"))
     run = store.get("run")
     assert run["category"] == expected
-    assert len(run["attempts"]) == (1 if repair else 2)
-    assert prompts[0][3]["log"] == "mocked test output"
+    assert len(run["attempts"]) == (1 if repair is True else 2)
+    assert "assert 1 == 2" in prompts[0][3]["log"]
     if not repair:
         feedback = json.loads(prompts[1][2])
         assert feedback["previous_diff"].startswith("--- a/logic.py")
         assert feedback["previous_edits"][0]["path"] == "logic.py"
-    if repair:
+        assert feedback["failure"]["failed_tests"] == [
+            {"test": "tests/test_logic.py::test_failure", "message": "assert 1 == 2"}
+        ]
+        assert feedback["failure"]["assertions"] == ["assert 1 == 2"]
+        assert run["attempts"][1] == {"number": 2, "outcome": "duplicate_patch", "duplicate_of": 1}
+        assert (
+            sum(
+                event["stage"] == "verify_original_failure" and event["status"] == "complete"
+                for event in store.events("run")
+            )
+            == 1
+        )
+    if repair == "regression_then_failure":
+        assert run["attempts"][0]["regression"]["exit_code"] == 1
+        assert run["attempts"][1]["verification"]["exit_code"] == 1
+        assert "regression" not in run
+    if repair is True:
         assert calls[-1] == request.regression_command
     assert store.events("run")[-1]["stage"] == "finalize"
 
@@ -276,7 +334,9 @@ def test_regression_collection_must_match_baseline(tmp_path, monkeypatch, collec
     monkeypatch.setattr(workflow.settings, "data", tmp_path)
     store = Store(tmp_path)
     request = RunRequest(
-        url="https://github.com/a/b", issue="inclusive_range endpoint missing", model="mock",
+        url="https://github.com/a/b",
+        issue="inclusive_range endpoint missing",
+        model="mock",
         test_command="python -m pytest tests/test_logic.py::test_failure",
         regression_command="python -m pytest tests",
     )
@@ -296,8 +356,12 @@ def test_regression_collection_must_match_baseline(tmp_path, monkeypatch, collec
                 elif collection == "reordered":
                     nodes.reverse()
         return {
-            "valid": not (original and cmd == request.regression_command and collection == "invalid_baseline"),
-            "exit_code": 1 if original else 0, "log": "failure", "duration": 0.1,
+            "valid": not (
+                original and cmd == request.regression_command and collection == "invalid_baseline"
+            ),
+            "exit_code": 1 if original else 0,
+            "log": "failure",
+            "duration": 0.1,
             "report": {"nodeids": nodes, "failed": int(original)},
         }
 
@@ -307,7 +371,8 @@ def test_regression_collection_must_match_baseline(tmp_path, monkeypatch, collec
     expected = "VERIFIED_FIX" if collection in {"same", "reordered"} else "TEST_EXECUTION_FAILURE"
     assert run["category"] == expected
     assert run["regression_baseline"]["report"]["nodeids"] == [
-        "tests/test_logic.py::test_failure", "tests/test_logic.py::test_existing",
+        "tests/test_logic.py::test_failure",
+        "tests/test_logic.py::test_existing",
     ]
     if collection == "invalid_baseline":
         assert not run.get("model_calls")
